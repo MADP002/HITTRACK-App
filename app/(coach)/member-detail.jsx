@@ -787,6 +787,18 @@ export default function MemberDetailScreen() {
                   </>
                 )}
 
+                {selectedReport.avgFormPct != null && (
+                  <>
+                    <Text style={reportStyles.breakdownTitle}>Form Breakdown{selectedReport.formGrade ? `  ·  Grade ${selectedReport.formGrade}` : ''}</Text>
+                    <View style={reportStyles.statsGrid}>
+                      {selectedReport.formGuard     != null && <View style={[reportStyles.statBox, { borderColor: COLORS.blue + '44' }]}><Text style={[reportStyles.statBoxVal, { color: COLORS.blue }]}>{selectedReport.formGuard}%</Text><Text style={reportStyles.statBoxLabel}>🛡 Guard</Text></View>}
+                      {selectedReport.formExtension != null && <View style={[reportStyles.statBox, { borderColor: COLORS.gold + '44' }]}><Text style={[reportStyles.statBoxVal, { color: COLORS.gold }]}>{selectedReport.formExtension}%</Text><Text style={reportStyles.statBoxLabel}>🎯 Extension</Text></View>}
+                      {selectedReport.formPower     != null && <View style={[reportStyles.statBox, { borderColor: COLORS.red + '44' }]}><Text style={[reportStyles.statBoxVal, { color: COLORS.red }]}>{selectedReport.formPower}%</Text><Text style={reportStyles.statBoxLabel}>💥 Power</Text></View>}
+                      {selectedReport.formBalance   != null && <View style={[reportStyles.statBox, { borderColor: COLORS.green + '44' }]}><Text style={[reportStyles.statBoxVal, { color: COLORS.green }]}>{selectedReport.formBalance}%</Text><Text style={reportStyles.statBoxLabel}>⚖ Balance</Text></View>}
+                    </View>
+                  </>
+                )}
+
                 {/* Video, if one was submitted */}
                 {selectedReport.recordingUrl && (
                   <TouchableOpacity

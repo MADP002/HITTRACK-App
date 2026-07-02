@@ -142,6 +142,18 @@ export default function CoachReportsScreen() {
                   </>
                 )}
 
+                {selected.avgFormPct != null && (
+                  <>
+                    <Text style={s.breakdownTitle}>Form Breakdown{selected.formGrade ? `  ·  Grade ${selected.formGrade}` : ''}</Text>
+                    <View style={s.statsGrid}>
+                      {selected.formGuard     != null && <View style={[s.statBox, { borderColor: C.blue + '44' }]}><Text style={[s.statBoxVal, { color: C.blue }]}>{selected.formGuard}%</Text><Text style={s.statBoxLabel}>🛡 Guard</Text></View>}
+                      {selected.formExtension != null && <View style={[s.statBox, { borderColor: C.gold + '44' }]}><Text style={[s.statBoxVal, { color: C.gold }]}>{selected.formExtension}%</Text><Text style={s.statBoxLabel}>🎯 Extension</Text></View>}
+                      {selected.formPower     != null && <View style={[s.statBox, { borderColor: C.red + '44' }]}><Text style={[s.statBoxVal, { color: C.red }]}>{selected.formPower}%</Text><Text style={s.statBoxLabel}>💥 Power</Text></View>}
+                      {selected.formBalance   != null && <View style={[s.statBox, { borderColor: C.green + '44' }]}><Text style={[s.statBoxVal, { color: C.green }]}>{selected.formBalance}%</Text><Text style={s.statBoxLabel}>⚖ Balance</Text></View>}
+                    </View>
+                  </>
+                )}
+
                 {selected.recordingUrl && (
                   <TouchableOpacity style={s.videoBtn} onPress={() => Linking.openURL(selected.recordingUrl)} activeOpacity={0.85}>
                     <Ionicons name="play-circle" size={20} color="#fff" />
