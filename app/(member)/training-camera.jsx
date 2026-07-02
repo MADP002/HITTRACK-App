@@ -190,7 +190,12 @@ export default function TrainingCameraScreen() {
           // block session completion — if a sound call throws (e.g. a
           // native module not yet present in the current build), the rep
           // count and finish check must still proceed normally.
-          const phrase = ENCOURAGEMENT_PHRASES[Math.floor(Math.random() * ENCOURAGEMENT_PHRASES.length)];
+          // Live Form Coach: if this punch's form was weak, coach the fix
+          // instead of a generic cheer; otherwise encourage.
+          const lowForm = result.form && result.form.score < 55;
+          const phrase = lowForm
+            ? result.form.cue
+            : ENCOURAGEMENT_PHRASES[Math.floor(Math.random() * ENCOURAGEMENT_PHRASES.length)];
           try { triggerFeedback(phrase); } catch (e) { console.warn('[TrainingCamera] feedback flash error:', e); }
           try { playSuccessSound(); } catch (e) { console.warn('[TrainingCamera] chime error:', e); }
           try { speakEncouragement(phrase); } catch (e) { console.warn('[TrainingCamera] speech error:', e); }
@@ -277,6 +282,14 @@ export default function TrainingCameraScreen() {
         paceRepsPerMin:   summary?.paceRepsPerMin ?? '',
         consistencyPct:   summary?.consistencyPct ?? '',
         bestStreak:       summary?.bestStreak ?? '',
+        // Form Coach roll-up
+        avgFormPct:    summary?.avgFormPct ?? '',
+        formGuard:     summary?.form?.guard ?? '',
+        formExtension: summary?.form?.extension ?? '',
+        formPower:     summary?.form?.power ?? '',
+        formBalance:   summary?.form?.balance ?? '',
+        formGrade:     summary?.grade ?? '',
+        topWeakness:   summary?.topWeakness ?? '',
       },
     });
   };

@@ -19,6 +19,29 @@ const CLOUDINARY_CLOUD_NAME   = 'dthdcmisj';    // e.g. 'hittrack'
 const CLOUDINARY_UPLOAD_PRESET = 'hittrack_videos'; // e.g. 'hittrack_videos'
 
 import { C } from '../../lib/theme';
+import Svg, { Polygon, Line, Circle, Text as SvgText } from 'react-native-svg';
+
+// ── Form Report Card radar (4 axes: Guard / Extension / Power / Balance) ──
+function FormRadar({ metrics }) {
+  const SIZE = 240, CC = SIZE / 2, R = 82;
+  const ang = (i) => ((-90 + i * 90) * Math.PI) / 180;
+  const pt = (i, frac) => [CC + Math.cos(ang(i)) * R * frac, CC + Math.sin(ang(i)) * R * frac];
+  const data = metrics.map((m, i) => pt(i, Math.max(0.05, (Number(m.value) || 0) / 100)));
+  const polyStr = data.map((p) => p.join(',')).join(' ');
+  return (
+    <Svg width={SIZE} height={SIZE}>
+      {[0.25, 0.5, 0.75, 1].map((f, gi) => (
+        <Polygon key={gi} points={[0, 1, 2, 3].map((i) => pt(i, f).join(',')).join(' ')} fill="none" stroke={C.border} strokeWidth={1} />
+      ))}
+      {[0, 1, 2, 3].map((i) => { const [x, y] = pt(i, 1); return <Line key={i} x1={CC} y1={CC} x2={x} y2={y} stroke={C.border} strokeWidth={1} />; })}
+      <Polygon points={polyStr} fill={C.red + '44'} stroke={C.red} strokeWidth={2} />
+      {data.map((p, i) => <Circle key={i} cx={p[0]} cy={p[1]} r={3.5} fill={metrics[i].color} />)}
+      {metrics.map((m, i) => { const [lx, ly] = pt(i, 1.2); return (
+        <SvgText key={i} x={lx} y={ly + 3} fill={C.lightGray} fontSize={10} fontWeight="700" textAnchor="middle">{m.label}</SvgText>
+      ); })}
+    </Svg>
+  );
+}
 
 // ── Save session + mark training complete in Firestore ────────────
 async function completeTraining({ uid, trainingId, level, properReps, duration, requiredReps }) {
@@ -185,7 +208,9 @@ export default function TrainingCompleteScreen() {
     recordingUri,
     trainingName,
     avgQualityPct, paceRepsPerMin, consistencyPct, bestStreak,
+    avgFormPct, formGuard, formExtension, formPower, formBalance, formGrade, topWeakness,
   } = useLocalSearchParams();
+  const hasForm = avgFormPct !== undefined && avgFormPct !== '' && formGuard !== undefined && formGuard !== '';
 
   const properReps   = parseInt(properRepsParam  || '0',  10);
   const requiredReps = parseInt(requiredRepsParam || '50', 10);
@@ -319,6 +344,13 @@ export default function TrainingCompleteScreen() {
         paceRepsPerMin: paceRepsPerMin !== '' ? Number(paceRepsPerMin) : null,
         consistencyPct: consistencyPct !== '' ? Number(consistencyPct) : null,
         bestStreak:     bestStreak     !== '' ? Number(bestStreak)     : null,
+        // Form Coach breakdown (per-technique, 0–100) — lets the coach see form.
+        avgFormPct:   hasForm ? Number(avgFormPct)   : null,
+        formGuard:    hasForm ? Number(formGuard)    : null,
+        formExtension:hasForm ? Number(formExtension): null,
+        formPower:    hasForm ? Number(formPower)    : null,
+        formBalance:  hasForm ? Number(formBalance)  : null,
+        formGrade:    hasForm ? (formGrade || null)  : null,
         submittedAt:  serverTimestamp(),
         viewed:       false,
       });
@@ -407,6 +439,34 @@ export default function TrainingCompleteScreen() {
                     <Text style={s.statLabel}>{st.label}</Text>
                   </View>
                 ))}
+              </View>
+            </View>
+          )}
+
+          {/* ── FORM REPORT CARD (AI Form Coach) ── */}
+          {hasForm && (
+            <View style={s.statsCard}>
+              <Text style={s.statsTitle}>🥊 Form Report Card</Text>
+              <View style={{ alignItems: 'center', gap: 6 }}>
+                <View style={s.gradeRow}>
+                  <View style={s.gradeCircle}><Text style={s.gradeText}>{formGrade || '—'}</Text></View>
+                  <View>
+                    <Text style={s.formScore}>{avgFormPct}%</Text>
+                    <Text style={s.formScoreLabel}>overall technique</Text>
+                  </View>
+                </View>
+                <FormRadar metrics={[
+                  { label: 'Guard',     value: formGuard,     color: C.blue },
+                  { label: 'Extension', value: formExtension, color: C.gold },
+                  { label: 'Power',     value: formPower,     color: C.red },
+                  { label: 'Balance',   value: formBalance,   color: C.green },
+                ]} />
+                {topWeakness ? (
+                  <View style={s.weaknessTip}>
+                    <Ionicons name="bulb-outline" size={14} color={C.gold} />
+                    <Text style={s.weaknessText}>Focus next session: <Text style={{ color: C.gold, fontWeight: '800' }}>{topWeakness}</Text></Text>
+                  </View>
+                ) : null}
               </View>
             </View>
           )}
@@ -542,6 +602,15 @@ const s = StyleSheet.create({
   statItem:   { flex: 1, backgroundColor: C.inputBg, borderRadius: 14, borderWidth: 1, padding: 14, alignItems: 'center', gap: 6 },
   statVal:    { fontSize: 24, fontWeight: '900' },
   statLabel:  { fontSize: 9, color: C.gray, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' },
+
+  // Form report card
+  gradeRow:       { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 4 },
+  gradeCircle:    { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: C.red, backgroundColor: C.red + '18', justifyContent: 'center', alignItems: 'center' },
+  gradeText:      { fontSize: 26, fontWeight: '900', color: C.red },
+  formScore:      { fontSize: 26, fontWeight: '900', color: C.white, lineHeight: 28 },
+  formScoreLabel: { fontSize: 10, color: C.gray, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  weaknessTip:    { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.gold + '14', borderWidth: 1, borderColor: C.gold + '33', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginTop: 4 },
+  weaknessText:   { fontSize: 12, color: C.lightGray, fontWeight: '600' },
 
   // Recording
   recordingCard:  { backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border, padding: 18, gap: 14 },
