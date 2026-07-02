@@ -180,8 +180,8 @@ export default function TrainingCameraScreen() {
           quality: 0.15, skipProcessing: true, base64: false, shutterSound: false,
         });
         const keypoints = await detectPoseFromPhoto(photo.uri);
-        const repCompleted = detectorRef.current?.update(keypoints);
-        if (repCompleted) {
+        const result = detectorRef.current?.update(keypoints);
+        if (result && result.counted) {
           repsRef.current += 1;
           setReps(repsRef.current);
           const isLastRep = repsRef.current >= requiredRepsRef.current;
@@ -200,6 +200,10 @@ export default function TrainingCameraScreen() {
             finishSession('completed');
             return;
           }
+        } else if (result && result.wrong) {
+          // A real punch, but the WRONG type — coach the correction, don't count.
+          try { triggerFeedback(result.cue); } catch (e) { console.warn('[TrainingCamera] correction flash error:', e); }
+          try { speakEncouragement(result.cue); } catch (e) { console.warn('[TrainingCamera] correction speech error:', e); }
         }
       }
     } catch (e) {
