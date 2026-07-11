@@ -26,6 +26,7 @@ export default function CoachMembershipsScreen() {
   const [searchQ, setSearchQ]         = useState('');
   const [coachProfile, setCoachProfile] = useState({ name: 'Coach' });
   const [reminded, setReminded]       = useState({});
+  const [subFilter, setSubFilter]     = useState('all');
 
   useEffect(() => {
     const user = auth.currentUser;
@@ -80,9 +81,9 @@ export default function CoachMembershipsScreen() {
     return d !== null && d >= 0 && d <= 7;
   }).length;
   const stats = [
-    { label: 'Active', val: active, color: C.green }, { label: 'Trial', val: trial, color: C.blue },
-    { label: 'Expiring', val: expiring, color: C.gold }, { label: 'Expired', val: expired, color: C.red },
-    { label: 'Paused', val: paused, color: C.gray },
+    { id: STATUS.ACTIVE, label: 'Active', val: active, color: C.green }, { id: STATUS.TRIAL, label: 'Trial', val: trial, color: C.blue },
+    { id: 'expiring', label: 'Expiring', val: expiring, color: C.gold }, { id: STATUS.EXPIRED, label: 'Expired', val: expired, color: C.red },
+    { id: STATUS.PAUSED, label: 'Paused', val: paused, color: C.gray },
   ];
 
   const rank = { expired: 0, active: 1, trial: 2, paused: 3, legacy: 4, none: 5 };
@@ -92,6 +93,16 @@ export default function CoachMembershipsScreen() {
     const rb = rank[computeMembershipState(b.membership)] ?? 9;
     if (ra !== rb) return ra - rb;
     return (daysRemaining(a.membership) ?? 9999) - (daysRemaining(b.membership) ?? 9999);
+  });
+  const visible = sorted.filter(m => {
+    if (subFilter === 'all') return true;
+    const st = computeMembershipState(m.membership);
+    if (subFilter === 'expiring') {
+      if (st !== STATUS.ACTIVE && st !== STATUS.TRIAL) return false;
+      const d = daysRemaining(m.membership);
+      return d !== null && d >= 0 && d <= 7;
+    }
+    return st === subFilter;
   });
 
   if (loading) {
@@ -120,17 +131,27 @@ export default function CoachMembershipsScreen() {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={C.blue} />}>
         <View style={s.statRow}>
-          {stats.map((st, i) => (
-            <View key={i} style={[s.statCell, { borderColor: st.color + '33', backgroundColor: st.color + '10' }]}>
-              <Text style={[s.statVal, { color: st.color }]}>{st.val}</Text>
-              <Text style={s.statLabel}>{st.label}</Text>
-            </View>
-          ))}
+          {stats.map((st) => {
+            const on = subFilter === st.id;
+            return (
+              <TouchableOpacity key={st.id} activeOpacity={0.8}
+                onPress={() => setSubFilter(on ? 'all' : st.id)}
+                style={[s.statCell, { borderColor: st.color + (on ? 'bb' : '33'), backgroundColor: st.color + (on ? '2e' : '10') }]}>
+                <Text style={[s.statVal, { color: st.color }]}>{st.val}</Text>
+                <Text style={[s.statLabel, on && { color: st.color }]}>{st.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
+        {subFilter !== 'all' && (
+          <TouchableOpacity onPress={() => setSubFilter('all')} style={s.filterClear} activeOpacity={0.8}>
+            <Text style={s.filterClearText}>Showing {stats.find(x => x.id === subFilter)?.label} ({visible.length}) · tap to clear ✕</Text>
+          </TouchableOpacity>
+        )}
 
-        {sorted.length === 0 ? (
-          <View style={s.emptyBox}><Text style={{ fontSize: 40 }}>💳</Text><Text style={s.emptyTitle}>No members found</Text></View>
-        ) : sorted.map(m => {
+        {visible.length === 0 ? (
+          <View style={s.emptyBox}><Text style={{ fontSize: 40 }}>💳</Text><Text style={s.emptyTitle}>No members in this filter</Text></View>
+        ) : visible.map(m => {
           const state    = computeMembershipState(m.membership);
           const col      = getStatusColor(state);
           const isPaused = state === STATUS.PAUSED;
@@ -184,6 +205,8 @@ const s = StyleSheet.create({
   scroll: { paddingHorizontal: 16, paddingBottom: 40, gap: 10 },
   statRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
   statCell: { flexGrow: 1, flexBasis: '17%', borderWidth: 1, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
+  filterClear:     { alignSelf: 'flex-start', backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, marginTop: 8, marginBottom: 4 },
+  filterClearText: { fontSize: 11, fontWeight: '700', color: C.lightGray },
   statVal: { fontSize: 20, fontWeight: '900' },
   statLabel: { fontSize: 8, color: C.gray, fontWeight: '800', letterSpacing: 0.6, marginTop: 2, textTransform: 'uppercase' },
 

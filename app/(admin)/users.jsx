@@ -55,6 +55,7 @@ export default function AdminUsersScreen() {
   const [extendSaving,  setExtendSaving]  = useState(false);
   const [pauseSaving,   setPauseSaving]   = useState(false);
   const [remindedThisCycle, setRemindedThisCycle] = useState({});
+  const [subFilter,     setSubFilter]     = useState('all'); // subscription status filter
 
   // Load admin profile
   useEffect(() => {
@@ -840,11 +841,11 @@ export default function AdminUsersScreen() {
           return d !== null && d >= 0 && d <= 7;
         }).length;
         const stats = [
-          { label: 'Active',   val: active,   color: C.green },
-          { label: 'Trial',    val: trial,    color: C.blue },
-          { label: 'Expiring', val: expiring, color: C.gold },
-          { label: 'Expired',  val: expired,  color: C.red },
-          { label: 'Paused',   val: paused,   color: C.gray },
+          { id: STATUS.ACTIVE,  label: 'Active',   val: active,   color: C.green },
+          { id: STATUS.TRIAL,   label: 'Trial',    val: trial,    color: C.blue },
+          { id: 'expiring',     label: 'Expiring', val: expiring, color: C.gold },
+          { id: STATUS.EXPIRED, label: 'Expired',  val: expired,  color: C.red },
+          { id: STATUS.PAUSED,  label: 'Paused',   val: paused,   color: C.gray },
         ];
         const rank = { expired: 0, active: 1, trial: 2, paused: 3, legacy: 4, none: 5 };
         const sorted = [...filteredMembers].sort((a, b) => {
@@ -852,6 +853,17 @@ export default function AdminUsersScreen() {
           const rb = rank[computeMembershipState(b.membership)] ?? 9;
           if (ra !== rb) return ra - rb;
           return (daysRemaining(a.membership) ?? 9999) - (daysRemaining(b.membership) ?? 9999);
+        });
+        // Subscription status filter (panel request): tap a status card to filter.
+        const visible = sorted.filter(m => {
+          if (subFilter === 'all') return true;
+          const st = computeMembershipState(m.membership);
+          if (subFilter === 'expiring') {
+            if (st !== STATUS.ACTIVE && st !== STATUS.TRIAL) return false;
+            const d = daysRemaining(m.membership);
+            return d !== null && d >= 0 && d <= 7;
+          }
+          return st === subFilter;
         });
         return (
           <>
@@ -866,17 +878,27 @@ export default function AdminUsersScreen() {
             <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadUsers(); }} tintColor={C.red} />}>
               <View style={s.subStatRow}>
-                {stats.map((st, i) => (
-                  <View key={i} style={[s.subStatCell, { borderColor: st.color + '33', backgroundColor: st.color + '10' }]}>
-                    <Text style={[s.subStatVal, { color: st.color }]}>{st.val}</Text>
-                    <Text style={s.subStatLabel}>{st.label}</Text>
-                  </View>
-                ))}
+                {stats.map((st) => {
+                  const on = subFilter === st.id;
+                  return (
+                    <TouchableOpacity key={st.id} activeOpacity={0.8}
+                      onPress={() => setSubFilter(on ? 'all' : st.id)}
+                      style={[s.subStatCell, { borderColor: st.color + (on ? 'bb' : '33'), backgroundColor: st.color + (on ? '2e' : '10') }]}>
+                      <Text style={[s.subStatVal, { color: st.color }]}>{st.val}</Text>
+                      <Text style={[s.subStatLabel, on && { color: st.color }]}>{st.label}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
+              {subFilter !== 'all' && (
+                <TouchableOpacity onPress={() => setSubFilter('all')} style={s.filterClear} activeOpacity={0.8}>
+                  <Text style={s.filterClearText}>Showing {stats.find(x => x.id === subFilter)?.label} ({visible.length}) · tap to clear ✕</Text>
+                </TouchableOpacity>
+              )}
 
-              {sorted.length === 0 ? (
-                <View style={s.emptyBox}><Text style={{ fontSize: 40 }}>💳</Text><Text style={s.emptyTitle}>No members found</Text></View>
-              ) : sorted.map(m => {
+              {visible.length === 0 ? (
+                <View style={s.emptyBox}><Text style={{ fontSize: 40 }}>💳</Text><Text style={s.emptyTitle}>No members in this filter</Text></View>
+              ) : visible.map(m => {
                 const state    = computeMembershipState(m.membership);
                 const col      = getStatusColor(state);
                 const isPaused = state === STATUS.PAUSED;
@@ -1075,6 +1097,8 @@ const s = StyleSheet.create({
   coachActionBtn: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, justifyContent: 'center', alignItems: 'center' },
 
   // Memberships (Subs) tab
+  filterClear:     { alignSelf: 'flex-start', backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 50, paddingHorizontal: 12, paddingVertical: 6, marginTop: 8 },
+  filterClearText: { fontSize: 11, fontWeight: '700', color: C.lightGray },
   subStatRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
   subStatCell: { flexGrow: 1, flexBasis: '17%', borderWidth: 1, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
   subStatVal: { fontSize: 20, fontWeight: '900' },
