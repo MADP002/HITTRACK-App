@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signOut, sendEmailVerification } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
@@ -136,6 +136,9 @@ export default function SignUpScreen() {
       const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`;
       const dobStr  = `${form.dobYear}-${form.dobMonth.padStart(2,'0')}-${form.dobDay.padStart(2,'0')}`;
 
+      // Email verification — send the link right after account creation.
+      try { await sendEmailVerification(cred.user); } catch (_) {}
+
       if (accountType === 'coach') {
         // Coach — pending approval, no program builder
         await setDoc(doc(db, 'users', uid), {
@@ -143,6 +146,7 @@ export default function SignUpScreen() {
           role: 'coach_pending', approved: false,
           programSetupDone: true,
           dob: dobStr,
+          requiresEmailVerification: true,
           // Coach credentials — admin reviews these before approving.
           experienceYears: parseInt(form.coachExp, 10) || 0,
           specialization:  form.coachSpecialty.trim(),
@@ -154,7 +158,7 @@ export default function SignUpScreen() {
         await signOut(auth);
         Alert.alert(
           '✅ Application Submitted',
-          'Your coach account has been submitted for review. You will be notified once an admin approves your account.',
+          'Your coach account was submitted for review. We also sent a verification link to your email — please verify it. You will be notified once an admin approves your account.',
           [{ text: 'Go to Login', onPress: () => router.replace('/(auth)/login') }]
         );
       } else {
@@ -193,6 +197,7 @@ export default function SignUpScreen() {
           uid, name: fullName, email: normalizedEmail,
           role: 'member', status: 'active', programSetupDone: false,
           dob: dobStr,
+          requiresEmailVerification: true,
           createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
           age: age ?? null,
           bmi: null, bmiLabel: null, currentLevel: null,
@@ -213,7 +218,14 @@ export default function SignUpScreen() {
             lastRenewedByName: null,
           },
         });
-        router.replace({ pathname: '/(auth)/program-builder', params: { name: fullName } });
+        // Require email verification before first login (which then routes to
+        // the program builder). Sign out so they must verify + log in.
+        await signOut(auth);
+        Alert.alert(
+          '✅ Account Created',
+          `We sent a verification link to ${normalizedEmail}. Please verify your email, then log in to finish setting up your training program.`,
+          [{ text: 'Go to Login', onPress: () => router.replace('/(auth)/login') }]
+        );
       }
     } catch (error) {
       let msg = 'Sign up failed. Please try again.';

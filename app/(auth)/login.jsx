@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut, sendEmailVerification } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
@@ -20,6 +20,9 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading,      setLoading]      = useState(false);
   const [errors,       setErrors]       = useState({});
+
+  // Email-verification state (holds creds so we can resend after a blocked login)
+  const [unverifiedCreds, setUnverifiedCreds] = useState(null);
 
   // Forgot password state
   const [showForgot,    setShowForgot]    = useState(false);
@@ -79,6 +82,17 @@ export default function LoginScreen() {
         return;
       }
 
+      // Email verification gate — enforced ONLY for accounts flagged at signup
+      // (existing users have no flag, so they're never locked out).
+      if (data.requiresEmailVerification && !cred.user.emailVerified) {
+        setUnverifiedCreds({ email: email.trim(), password });
+        await signOut(auth);
+        setErrors({ general: 'Please verify your email before logging in — check your inbox (and spam) for the verification link.' });
+        setLoading(false);
+        return;
+      }
+      setUnverifiedCreds(null);
+
       // Route based on role
       if (role === 'member') {
         if (!data.programSetupDone) {
@@ -111,6 +125,22 @@ export default function LoginScreen() {
           msg = 'Login failed. Please try again.';
       }
       setErrors({ general: msg });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ── Resend the email-verification link ─────────────────────────
+  const handleResendVerification = async () => {
+    if (!unverifiedCreds) return;
+    setLoading(true);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, unverifiedCreds.email, unverifiedCreds.password);
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      Alert.alert('Verification sent', `A new verification link was sent to ${unverifiedCreds.email}. Open it, then log in.`);
+    } catch (e) {
+      Alert.alert('Could not resend', 'Please try logging in again to resend the verification email.');
     } finally {
       setLoading(false);
     }
@@ -238,6 +268,12 @@ export default function LoginScreen() {
                 <Text style={s.errorBoxText}>{errors.general}</Text>
               </View>
             )}
+            {unverifiedCreds && (
+              <TouchableOpacity style={s.resendBtn} onPress={handleResendVerification} disabled={loading} activeOpacity={0.85}>
+                <Ionicons name="mail-outline" size={16} color={C.blue} />
+                <Text style={s.resendBtnText}>Resend verification email</Text>
+              </TouchableOpacity>
+            )}
 
             {/* Email */}
             <View style={s.fieldGroup}>
@@ -331,6 +367,8 @@ const s = StyleSheet.create({
   // Error
   errorBox:     { flexDirection: 'row', alignItems: 'center', backgroundColor: C.errorBg, borderRadius: 10, borderWidth: 1, borderColor: C.red, padding: 12, marginBottom: 16, gap: 8 },
   errorBoxText: { color: C.red, fontSize: 13, flex: 1, lineHeight: 18 },
+  resendBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.blue + '14', borderWidth: 1, borderColor: C.blue + '44', borderRadius: 10, paddingVertical: 12, marginBottom: 16 },
+  resendBtnText: { color: C.blue, fontSize: 13, fontWeight: '700' },
   errorText:    { color: C.red, fontSize: 12, marginTop: 5 },
 
   // Fields
