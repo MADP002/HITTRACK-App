@@ -630,6 +630,18 @@ export default function HomeScreen() {
           <Ionicons name="chevron-forward" size={18} color={COLORS.gold} />
         </TouchableOpacity>
 
+        {/* ── SETTINGS ── */}
+        <TouchableOpacity style={styles.plansBtn} onPress={() => router.push('/(member)/settings')} activeOpacity={0.85}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+            <Text style={{ fontSize: 22 }}>⚙️</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.plansBtnTitle}>Settings</Text>
+              <Text style={styles.plansBtnSub}>Appearance, account &amp; more</Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={COLORS.gray} />
+        </TouchableOpacity>
+
 
         {/* ── TODAY'S WORKOUT BUTTON ── */}
         <TouchableOpacity

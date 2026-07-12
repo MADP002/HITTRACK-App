@@ -81,6 +81,7 @@ export default function MemberLayout() {
       <Tabs.Screen name="training-report"      options={{ href: null }} />
       <Tabs.Screen name="todays-workout"       options={{ href: null }} />
       <Tabs.Screen name="plans"                options={{ href: null }} />
+      <Tabs.Screen name="settings"             options={{ href: null }} />
     </Tabs>
   );
 }
