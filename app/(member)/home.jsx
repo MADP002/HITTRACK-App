@@ -618,6 +618,18 @@ export default function HomeScreen() {
           </View>
         </TouchableOpacity>
 
+        {/* ── VIEW PLANS ── */}
+        <TouchableOpacity style={styles.plansBtn} onPress={() => router.push('/(member)/plans')} activeOpacity={0.85}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+            <Text style={{ fontSize: 22 }}>💳</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.plansBtnTitle}>Membership Plans</Text>
+              <Text style={styles.plansBtnSub}>View pricing &amp; durations</Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={COLORS.gold} />
+        </TouchableOpacity>
+
 
         {/* ── TODAY'S WORKOUT BUTTON ── */}
         <TouchableOpacity
@@ -1157,6 +1169,9 @@ const styles = StyleSheet.create({
   classesBannerLeft:   { flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 },
   classesBannerIcon:   { width: 52, height: 52, borderRadius: 14, backgroundColor: '#42a5f522', justifyContent: 'center', alignItems: 'center' },
   classesBannerTitle:  { fontSize: 18, fontWeight: '900', color: COLORS.white },
+  plansBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: COLORS.card, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: COLORS.gold + '44' },
+  plansBtnTitle: { fontSize: 15, fontWeight: '800', color: COLORS.white },
+  plansBtnSub:   { fontSize: 11, color: COLORS.gray, marginTop: 2 },
   classesBannerSub:    { fontSize: 12, color: COLORS.gray, marginTop: 2, flexShrink: 1 },
   classesBannerBadge:  { width: 36, height: 36, borderRadius: 18, backgroundColor: '#42a5f5', justifyContent: 'center', alignItems: 'center' },
   classesBannerBadgeText: { fontSize: 16, fontWeight: '900', color: '#000' },

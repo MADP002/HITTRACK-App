@@ -21,6 +21,7 @@ import {
 } from '../../lib/membership';
 
 import { C } from '../../lib/theme';
+import { EXTEND_PLANS } from '../../lib/plans';
 const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
@@ -56,6 +57,7 @@ export default function AdminUsersScreen() {
   const [pauseSaving,   setPauseSaving]   = useState(false);
   const [remindedThisCycle, setRemindedThisCycle] = useState({});
   const [subFilter,     setSubFilter]     = useState('all'); // subscription status filter
+  const [extendPlan,    setExtendPlan]    = useState('Monthly'); // named plan for the Extend modal
 
   // Load admin profile
   useEffect(() => {
@@ -264,16 +266,17 @@ export default function AdminUsersScreen() {
         'membership.lastRenewedAt':     serverTimestamp(),
         'membership.lastRenewedBy':     auth.currentUser?.uid || '',
         'membership.lastRenewedByName': adminProfile.name || 'Admin',
+        'membership.planLabel':         extendPlan || 'Custom',
       });
       logActivity({
         type: 'membership_extended', actorId: auth.currentUser?.uid || '', actorName: adminProfile.name || 'Admin', actorRole: 'admin',
-        payload: { memberId: extendTarget.uid, memberName: extendTarget.name, days, newExpiry: newExpires.toISOString() },
+        payload: { memberId: extendTarget.uid, memberName: extendTarget.name, days, plan: extendPlan, newExpiry: newExpires.toISOString() },
       });
       setMembers(prev => prev.map(x => x.uid === extendTarget.uid
-        ? { ...x, membership: { ...(x.membership || {}), startedAt: m.startedAt || new Date(startBase), expiresAt: newExpires, pausedAt: null } }
+        ? { ...x, membership: { ...(x.membership || {}), startedAt: m.startedAt || new Date(startBase), expiresAt: newExpires, pausedAt: null, planLabel: extendPlan || 'Custom' } }
         : x));
-      Alert.alert('Extended', `${extendTarget.name} extended by ${days} day${days === 1 ? '' : 's'}.`);
-      setExtendTarget(null); setExtendDays('30');
+      Alert.alert('Extended', `${extendTarget.name} — ${extendPlan} plan · ${days} day${days === 1 ? '' : 's'}.`);
+      setExtendTarget(null); setExtendDays('30'); setExtendPlan('Monthly');
     } catch (e) { Alert.alert('Error', e.message); }
     setExtendSaving(false);
   };
@@ -934,13 +937,14 @@ export default function AdminUsersScreen() {
                         </View>
                       </View>
                       <Text style={s.subExpiry}>
+                        {m.membership?.planLabel ? <Text style={{ color: C.green, fontWeight: '800' }}>{m.membership.planLabel} plan · </Text> : null}
                         {isPaused ? '⏸ Paused — expiry frozen'
                           : m.membership?.expiresAt ? `${fmtRemaining(m.membership)} · expires ${fmtExpiry(m.membership)}`
                           : 'No active plan'}
                       </Text>
                       <View style={s.subActions}>
                         <TouchableOpacity style={[s.subBtn, { borderColor: C.green + '44', backgroundColor: C.green + '14' }]}
-                          onPress={() => { setExtendDays('30'); setExtendTarget(m); }}>
+                          onPress={() => { setExtendDays('30'); setExtendPlan('Monthly'); setExtendTarget(m); }}>
                           <Text style={[s.subBtnText, { color: C.green }]}>🗓 Extend</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[s.subBtn, { borderColor: (isPaused ? C.green : C.gold) + '44', backgroundColor: (isPaused ? C.green : C.gold) + '14' }]}
@@ -978,22 +982,24 @@ export default function AdminUsersScreen() {
                 const currentExp = m.expiresAt ? (m.expiresAt.toMillis ? m.expiresAt.toMillis() : new Date(m.expiresAt).getTime()) : null;
                 const startBase = (currentExp && currentExp > Date.now()) ? currentExp : Date.now();
                 const preview = (!isNaN(days) && days > 0) ? new Date(startBase + days * 86400000) : null;
-                const PRESETS = [{ label: '+1 mo', days: 30 }, { label: '+3 mo', days: 90 }, { label: '+6 mo', days: 180 }, { label: '+1 yr', days: 365 }];
                 return (
                   <>
                     <Text style={s.modalSub}>{extendTarget.name} — {m.expiresAt ? `expires ${fmtExpiry(m)}` : 'no active plan yet'}</Text>
+                    <Text style={[s.subStatLabel, { marginBottom: 6 }]}>CHOOSE A PLAN</Text>
                     <View style={s.presetRow}>
-                      {PRESETS.map(p => {
-                        const active = String(p.days) === String(extendDays);
+                      {EXTEND_PLANS.map(p => {
+                        const active = extendPlan === p.label;
                         return (
-                          <TouchableOpacity key={p.days} style={[s.presetBtn, active && { backgroundColor: C.green + '22', borderColor: C.green + '66' }]} onPress={() => setExtendDays(String(p.days))}>
+                          <TouchableOpacity key={p.label} style={[s.presetBtn, active && { backgroundColor: C.green + '22', borderColor: C.green + '66' }]}
+                            onPress={() => { setExtendPlan(p.label); setExtendDays(String(p.days)); }}>
                             <Text style={[s.presetText, active && { color: C.green }]}>{p.label}</Text>
+                            <Text style={s.presetDays}>{p.days}d</Text>
                           </TouchableOpacity>
                         );
                       })}
                     </View>
                     <Text style={[s.subStatLabel, { marginTop: 14, marginBottom: 4 }]}>OR CUSTOM (DAYS)</Text>
-                    <TextInput style={s.extendInput} value={extendDays} onChangeText={setExtendDays} keyboardType="number-pad" placeholder="30" placeholderTextColor={C.gray} />
+                    <TextInput style={s.extendInput} value={extendDays} onChangeText={(t) => { setExtendDays(t); setExtendPlan('Custom'); }} keyboardType="number-pad" placeholder="30" placeholderTextColor={C.gray} />
                     {preview && <Text style={s.previewText}>New expiry: <Text style={{ color: C.green, fontWeight: '800' }}>{preview.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</Text></Text>}
                     <Text style={s.cashNote}>💵 Cash-only — no amount recorded. A note goes to the activity log.</Text>
                     <TouchableOpacity style={[s.extendConfirm, (isNaN(days) || days <= 0 || extendSaving) && { opacity: 0.5 }]} onPress={extendMembership} disabled={isNaN(days) || days <= 0 || extendSaving}>
@@ -1136,8 +1142,9 @@ const s = StyleSheet.create({
 
   // Extend modal
   presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  presetBtn: { flexGrow: 1, flexBasis: '22%', alignItems: 'center', backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingVertical: 12 },
+  presetBtn: { flexGrow: 1, flexBasis: '22%', alignItems: 'center', backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingVertical: 10 },
   presetText: { fontSize: 13, fontWeight: '800', color: C.lightGray },
+  presetDays: { fontSize: 9, fontWeight: '700', color: C.gray, marginTop: 2 },
   extendInput: { backgroundColor: C.inputBg, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, height: 48, color: C.white, fontSize: 16, fontWeight: '700' },
   previewText: { fontSize: 13, color: C.lightGray, marginTop: 12 },
   cashNote: { fontSize: 10, color: C.gray, lineHeight: 16, marginTop: 8 },

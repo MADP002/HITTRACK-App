@@ -169,6 +169,7 @@ export default function CoachMembershipsScreen() {
                   </View>
                 </View>
                 <Text style={s.expiry}>
+                  {m.membership?.planLabel ? <Text style={{ color: C.green, fontWeight: '800' }}>{m.membership.planLabel} plan · </Text> : null}
                   {isPaused ? '⏸ Paused — expiry frozen'
                     : m.membership?.expiresAt ? `${fmtRemaining(m.membership)} · expires ${fmtExpiry(m.membership)}`
                     : 'No active plan'}
