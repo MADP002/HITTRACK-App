@@ -772,20 +772,38 @@ export default function AdminUsersScreen() {
             <View style={s.card}>
               <Text style={s.cardTitle}>⏳ Pending Approvals ({pending.length})</Text>
               {pending.map(p => (
-                <View key={p.uid} style={s.pendingRow}>
-                  <View style={[s.coachAvatar, { backgroundColor: C.gold + '22', borderColor: C.gold }]}>
-                    <Text style={[s.coachAvatarText, { color: C.gold }]}>{(p.name || '?')[0].toUpperCase()}</Text>
+                <View key={p.uid} style={s.pendingCard}>
+                  <View style={s.pendingTop}>
+                    <View style={[s.coachAvatar, { backgroundColor: C.gold + '22', borderColor: C.gold }]}>
+                      <Text style={[s.coachAvatarText, { color: C.gold }]}>{(p.name || '?')[0].toUpperCase()}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.coachName}>{p.name}</Text>
+                      <Text style={s.coachEmail}>{p.email || '—'}</Text>
+                    </View>
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.coachName}>{p.name}</Text>
-                    <Text style={s.coachEmail}>{p.email || '—'}</Text>
+
+                  {/* Submitted credentials — admin reviews before approving */}
+                  <View style={s.credReviewBox}>
+                    {(p.experienceYears != null || p.specialization) ? (
+                      <Text style={s.credReviewLine}>
+                        🥊 {p.experienceYears != null ? `${p.experienceYears} yr${p.experienceYears === 1 ? '' : 's'} exp` : ''}
+                        {p.specialization ? `${p.experienceYears != null ? '  ·  ' : ''}${p.specialization}` : ''}
+                      </Text>
+                    ) : null}
+                    {p.certifications ? <Text style={s.credReviewLine}>📜 {p.certifications}</Text> : null}
+                    {p.bio ? <Text style={s.credReviewBio}>“{p.bio}”</Text> : null}
+                    {!p.experienceYears && !p.specialization && !p.certifications && (
+                      <Text style={s.credReviewMuted}>⚠ No credentials provided</Text>
+                    )}
                   </View>
-                  <View style={s.pendingActions}>
-                    <TouchableOpacity style={s.approveBtn} onPress={() => approveCoach(p)}>
+
+                  <View style={s.pendingActionsRow}>
+                    <TouchableOpacity style={[s.approveBtn, { flex: 1, alignItems: 'center' }]} onPress={() => approveCoach(p)}>
                       <Text style={s.approveBtnText}>✓ Approve</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={s.rejectBtn} onPress={() => rejectCoach(p)}>
-                      <Text style={s.rejectBtnText}>✕</Text>
+                    <TouchableOpacity style={[s.rejectBtn, { paddingHorizontal: 16 }]} onPress={() => rejectCoach(p)}>
+                      <Text style={s.rejectBtnText}>✕ Reject</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1083,6 +1101,13 @@ const s = StyleSheet.create({
 
   // Coach list
   pendingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  pendingCard: { backgroundColor: C.inputBg, borderRadius: 14, borderWidth: 1, borderColor: C.gold + '33', padding: 12, gap: 10, marginBottom: 4 },
+  pendingTop:  { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  credReviewBox:  { backgroundColor: C.card, borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 10, gap: 4 },
+  credReviewLine: { fontSize: 12, color: C.lightGray, fontWeight: '600' },
+  credReviewBio:  { fontSize: 12, color: C.gray, fontStyle: 'italic', lineHeight: 17 },
+  credReviewMuted:{ fontSize: 12, color: C.gold },
+  pendingActionsRow: { flexDirection: 'row', gap: 8 },
   coachRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   coachAvatar: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, justifyContent: 'center', alignItems: 'center' },
   coachAvatarText: { fontSize: 16, fontWeight: '900' },

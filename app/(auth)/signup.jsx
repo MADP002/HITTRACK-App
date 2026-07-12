@@ -58,6 +58,8 @@ export default function SignUpScreen() {
     firstName: '', lastName: '', email: '',
     phone: '', password: '', confirmPassword: '',
     dobDay: '', dobMonth: '', dobYear: '',
+    // Coach credentials (only used when signing up as a coach)
+    coachExp: '', coachSpecialty: '', coachCerts: '', coachBio: '',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm,  setShowConfirm]  = useState(false);
@@ -113,6 +115,13 @@ export default function SignUpScreen() {
     }
     if (!form.confirmPassword) e.confirmPassword = 'Please confirm your password.';
     else if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match.';
+    // Coach credentials — required so not just anyone can register as a coach.
+    if (accountType === 'coach') {
+      const yrs = parseInt(form.coachExp, 10);
+      if (!form.coachExp.trim() || isNaN(yrs) || yrs < 0) e.coachExp = 'Enter your years of coaching experience.';
+      if (!form.coachSpecialty.trim()) e.coachSpecialty = 'Enter your specialization (e.g. Boxing, Muay Thai).';
+      if (!form.coachCerts.trim()) e.coachCerts = 'List at least one certification or credential.';
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -134,6 +143,11 @@ export default function SignUpScreen() {
           role: 'coach_pending', approved: false,
           programSetupDone: true,
           dob: dobStr,
+          // Coach credentials — admin reviews these before approving.
+          experienceYears: parseInt(form.coachExp, 10) || 0,
+          specialization:  form.coachSpecialty.trim(),
+          certifications:  form.coachCerts.trim(),
+          bio:             form.coachBio.trim(),
           createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
         });
         // Sign out immediately — they can't use the app until approved
@@ -263,9 +277,54 @@ export default function SignUpScreen() {
               <View style={s.coachNotice}>
                 <Ionicons name="time-outline" size={16} color={C.blue} />
                 <Text style={s.coachNoticeText}>
-                  Coach accounts require <Text style={{ fontWeight: '800', color: C.blue }}>admin approval</Text> before you can log in. You will be notified once approved.
+                  Coach accounts require <Text style={{ fontWeight: '800', color: C.blue }}>admin approval</Text> before you can log in. Fill in your credentials below — the admin reviews these before approving.
                 </Text>
               </View>
+            )}
+
+            {/* ── COACH CREDENTIALS (coach signups only) ── */}
+            {accountType === 'coach' && (
+              <>
+                <View style={s.credHeader}><Text style={s.credHeaderText}>🥊 Coach Credentials</Text></View>
+
+                <View style={s.fieldGroup}>
+                  <Text style={s.label}>Years of Experience</Text>
+                  <View style={[s.inputRow, errors.coachExp && s.inputError]}>
+                    <Ionicons name="barbell-outline" size={18} color={C.gray} style={s.icon} />
+                    <TextInput style={s.input} placeholder="e.g. 5" placeholderTextColor={C.gray}
+                      value={form.coachExp} onChangeText={t => updateField('coachExp', t.replace(/\D/g, '').slice(0, 2))}
+                      keyboardType="number-pad" maxLength={2} />
+                  </View>
+                  {errors.coachExp && <Text style={s.errorText}>{errors.coachExp}</Text>}
+                </View>
+
+                <View style={s.fieldGroup}>
+                  <Text style={s.label}>Specialization / Discipline</Text>
+                  <View style={[s.inputRow, errors.coachSpecialty && s.inputError]}>
+                    <Ionicons name="ribbon-outline" size={18} color={C.gray} style={s.icon} />
+                    <TextInput style={s.input} placeholder="e.g. Boxing, Muay Thai" placeholderTextColor={C.gray}
+                      value={form.coachSpecialty} onChangeText={t => updateField('coachSpecialty', t)} autoCapitalize="words" />
+                  </View>
+                  {errors.coachSpecialty && <Text style={s.errorText}>{errors.coachSpecialty}</Text>}
+                </View>
+
+                <View style={s.fieldGroup}>
+                  <Text style={s.label}>Certifications / Credentials</Text>
+                  <View style={[s.inputRowMulti, errors.coachCerts && s.inputError]}>
+                    <TextInput style={[s.input, s.inputMulti]} placeholder="e.g. Certified Boxing Instructor (2020); 3x URCC background; first-aid certified"
+                      placeholderTextColor={C.gray} value={form.coachCerts} onChangeText={t => updateField('coachCerts', t)} multiline />
+                  </View>
+                  {errors.coachCerts && <Text style={s.errorText}>{errors.coachCerts}</Text>}
+                </View>
+
+                <View style={s.fieldGroup}>
+                  <Text style={s.label}>Short Bio <Text style={{ color: C.gray }}>(optional)</Text></Text>
+                  <View style={s.inputRowMulti}>
+                    <TextInput style={[s.input, s.inputMulti]} placeholder="Tell members about your coaching style and background"
+                      placeholderTextColor={C.gray} value={form.coachBio} onChangeText={t => updateField('coachBio', t)} multiline />
+                  </View>
+                </View>
+              </>
             )}
 
             {/* ── NAME ROW ── */}
@@ -488,6 +547,12 @@ const s = StyleSheet.create({
   // Coach notice
   coachNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.blue + '11', borderRadius: 12, borderWidth: 1, borderColor: C.blue + '33', padding: 12, marginBottom: 16 },
   coachNoticeText: { flex: 1, fontSize: 12, color: C.blue, lineHeight: 18 },
+
+  // Coach credentials
+  credHeader:     { marginBottom: 12, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 14 },
+  credHeaderText: { fontSize: 14, fontWeight: '800', color: C.blue },
+  inputRowMulti:  { backgroundColor: C.inputBg, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 10, minHeight: 72 },
+  inputMulti:     { textAlignVertical: 'top', minHeight: 48, fontSize: 14 },
 
   nameRow:    { flexDirection: 'row' },
   fieldGroup: { marginBottom: 16 },
