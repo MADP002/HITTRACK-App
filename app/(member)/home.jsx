@@ -917,7 +917,7 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 46 }}>🎉</Text>
             <Text style={styles.popupTitle}>WELCOME TO HITTRACK!</Text>
             <View style={styles.trialBadge}>
-              <Text style={styles.trialBadgeLabel}>FREE TRIAL</Text>
+              <Text style={styles.trialBadgeLabel}>TRIAL</Text>
               <Text style={styles.trialBadgeDays}>
                 {(() => {
                   const d = daysRemaining(userData?.membership);
@@ -926,7 +926,7 @@ export default function HomeScreen() {
               </Text>
             </View>
             <Text style={styles.popupBody}>
-              You're on a 7-day free trial. Book classes, track your workouts, and explore everything HITTRACK offers. When your trial ends, speak with the gym admin to continue your membership.
+              You're on a 7-day trial. Book classes, track your workouts, and explore everything HITTRACK offers. When your trial ends, speak with the gym admin to continue your membership.
             </Text>
             <TouchableOpacity style={styles.trialBtn} onPress={() => setShowTrialWelcome(false)} activeOpacity={0.85}>
               <Text style={styles.trialBtnText}>Let's Go 🥊</Text>

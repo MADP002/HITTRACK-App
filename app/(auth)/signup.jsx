@@ -53,13 +53,12 @@ function calcAge(day, month, year) {
 export default function SignUpScreen() {
   const router = useRouter();
 
-  const [accountType, setAccountType] = useState('member'); // 'member' | 'coach'
+  // Public signup is MEMBERS ONLY. Coach accounts are created by an admin from
+  // the admin dashboard so not just anyone can become a coach.
   const [form, setForm] = useState({
     firstName: '', lastName: '', email: '',
     phone: '', password: '', confirmPassword: '',
     dobDay: '', dobMonth: '', dobYear: '',
-    // Coach credentials (only used when signing up as a coach)
-    coachExp: '', coachSpecialty: '', coachCerts: '', coachBio: '',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm,  setShowConfirm]  = useState(false);
@@ -115,13 +114,6 @@ export default function SignUpScreen() {
     }
     if (!form.confirmPassword) e.confirmPassword = 'Please confirm your password.';
     else if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match.';
-    // Coach credentials — required so not just anyone can register as a coach.
-    if (accountType === 'coach') {
-      const yrs = parseInt(form.coachExp, 10);
-      if (!form.coachExp.trim() || isNaN(yrs) || yrs < 0) e.coachExp = 'Enter your years of coaching experience.';
-      if (!form.coachSpecialty.trim()) e.coachSpecialty = 'Enter your specialization (e.g. Boxing, Muay Thai).';
-      if (!form.coachCerts.trim()) e.coachCerts = 'List at least one certification or credential.';
-    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -139,29 +131,7 @@ export default function SignUpScreen() {
       // Email verification — send the link right after account creation.
       try { await sendEmailVerification(cred.user); } catch (_) {}
 
-      if (accountType === 'coach') {
-        // Coach — pending approval, no program builder
-        await setDoc(doc(db, 'users', uid), {
-          uid, name: fullName, email: form.email.trim(),
-          role: 'coach_pending', approved: false,
-          programSetupDone: true,
-          dob: dobStr,
-          requiresEmailVerification: true,
-          // Coach credentials — admin reviews these before approving.
-          experienceYears: parseInt(form.coachExp, 10) || 0,
-          specialization:  form.coachSpecialty.trim(),
-          certifications:  form.coachCerts.trim(),
-          bio:             form.coachBio.trim(),
-          createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-        });
-        // Sign out immediately — they can't use the app until approved
-        await signOut(auth);
-        Alert.alert(
-          '✅ Application Submitted',
-          'Your coach account was submitted for review. We also sent a verification link to your email — please verify it. You will be notified once an admin approves your account.',
-          [{ text: 'Go to Login', onPress: () => router.replace('/(auth)/login') }]
-        );
-      } else {
+      {
         // Member — seed the 7-day trial + one-trial-per-email stamp, mirroring
         // web Signup.jsx so members created on mobile get a real membership and
         // the trial-per-email rule holds across both apps.
@@ -252,7 +222,7 @@ export default function SignUpScreen() {
             <View style={{ flex: 1 }}>
               <Text style={s.appName}>🥊 HITTRACK</Text>
               <Text style={s.pageTitle}>Create Account</Text>
-              <Text style={s.pageSub}>{accountType === 'coach' ? 'Coach registration' : 'Member registration'}</Text>
+              <Text style={s.pageSub}>Member registration</Text>
             </View>
           </View>
 
@@ -264,80 +234,13 @@ export default function SignUpScreen() {
               </View>
             )}
 
-            {/* ── ACCOUNT TYPE TOGGLE ── */}
-            <Text style={s.label}>I am signing up as a</Text>
-            <View style={s.accountTypeRow}>
-              {[
-                { id: 'member', label: '🥋 Member' },
-                { id: 'coach',  label: '🥊 Coach'  },
-              ].map(t => (
-                <TouchableOpacity
-                  key={t.id}
-                  style={[s.accountTypeBtn, accountType === t.id && s.accountTypeBtnActive]}
-                  onPress={() => { setAccountType(t.id); setErrors({}); }}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[s.accountTypeBtnText, accountType === t.id && s.accountTypeBtnTextActive]}>
-                    {t.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+            {/* Coaching staff are onboarded by an admin, not through public signup. */}
+            <View style={s.coachNotice}>
+              <Ionicons name="information-circle-outline" size={16} color={C.blue} />
+              <Text style={s.coachNoticeText}>
+                Applying as a <Text style={{ fontWeight: '800', color: C.blue }}>coach</Text>? Coach accounts are created by the gym admin — please speak with the front desk.
+              </Text>
             </View>
-
-            {/* Coach notice */}
-            {accountType === 'coach' && (
-              <View style={s.coachNotice}>
-                <Ionicons name="time-outline" size={16} color={C.blue} />
-                <Text style={s.coachNoticeText}>
-                  Coach accounts require <Text style={{ fontWeight: '800', color: C.blue }}>admin approval</Text> before you can log in. Fill in your credentials below — the admin reviews these before approving.
-                </Text>
-              </View>
-            )}
-
-            {/* ── COACH CREDENTIALS (coach signups only) ── */}
-            {accountType === 'coach' && (
-              <>
-                <View style={s.credHeader}><Text style={s.credHeaderText}>🥊 Coach Credentials</Text></View>
-
-                <View style={s.fieldGroup}>
-                  <Text style={s.label}>Years of Experience</Text>
-                  <View style={[s.inputRow, errors.coachExp && s.inputError]}>
-                    <Ionicons name="barbell-outline" size={18} color={C.gray} style={s.icon} />
-                    <TextInput style={s.input} placeholder="e.g. 5" placeholderTextColor={C.gray}
-                      value={form.coachExp} onChangeText={t => updateField('coachExp', t.replace(/\D/g, '').slice(0, 2))}
-                      keyboardType="number-pad" maxLength={2} />
-                  </View>
-                  {errors.coachExp && <Text style={s.errorText}>{errors.coachExp}</Text>}
-                </View>
-
-                <View style={s.fieldGroup}>
-                  <Text style={s.label}>Specialization / Discipline</Text>
-                  <View style={[s.inputRow, errors.coachSpecialty && s.inputError]}>
-                    <Ionicons name="ribbon-outline" size={18} color={C.gray} style={s.icon} />
-                    <TextInput style={s.input} placeholder="e.g. Boxing, Muay Thai" placeholderTextColor={C.gray}
-                      value={form.coachSpecialty} onChangeText={t => updateField('coachSpecialty', t)} autoCapitalize="words" />
-                  </View>
-                  {errors.coachSpecialty && <Text style={s.errorText}>{errors.coachSpecialty}</Text>}
-                </View>
-
-                <View style={s.fieldGroup}>
-                  <Text style={s.label}>Certifications / Credentials</Text>
-                  <View style={[s.inputRowMulti, errors.coachCerts && s.inputError]}>
-                    <TextInput style={[s.input, s.inputMulti]} placeholder="e.g. Certified Boxing Instructor (2020); 3x URCC background; first-aid certified"
-                      placeholderTextColor={C.gray} value={form.coachCerts} onChangeText={t => updateField('coachCerts', t)} multiline />
-                  </View>
-                  {errors.coachCerts && <Text style={s.errorText}>{errors.coachCerts}</Text>}
-                </View>
-
-                <View style={s.fieldGroup}>
-                  <Text style={s.label}>Short Bio <Text style={{ color: C.gray }}>(optional)</Text></Text>
-                  <View style={s.inputRowMulti}>
-                    <TextInput style={[s.input, s.inputMulti]} placeholder="Tell members about your coaching style and background"
-                      placeholderTextColor={C.gray} value={form.coachBio} onChangeText={t => updateField('coachBio', t)} multiline />
-                  </View>
-                </View>
-              </>
-            )}
 
             {/* ── NAME ROW ── */}
             <View style={s.nameRow}>
@@ -427,7 +330,7 @@ export default function SignUpScreen() {
                   )
               }
               {/* Waiver notice — members only, under 18 only */}
-              {accountType === 'member' && isUnder18 && (
+              {isUnder18 && (
                 <View style={s.waiverNotice}>
                   <Ionicons name="warning-outline" size={14} color={C.gold} />
                   <Text style={s.waiverNoticeText}>
@@ -513,7 +416,7 @@ export default function SignUpScreen() {
               {loading
                 ? <ActivityIndicator color={C.white} />
                 : <Text style={s.submitBtnText}>
-                    {accountType === 'coach' ? 'SUBMIT APPLICATION' : 'CREATE ACCOUNT'}
+                    CREATE ACCOUNT
                   </Text>
               }
             </TouchableOpacity>

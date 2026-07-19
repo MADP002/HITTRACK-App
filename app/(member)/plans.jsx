@@ -57,7 +57,7 @@ export default function PlansScreen() {
           </View>
         ))}
 
-        <Text style={s.footer}>Prices are indicative — confirm the current rates with the gym.</Text>
+        <Text style={s.footer}>Wild Bout rate card. Rates may change — confirm at the front desk.</Text>
       </ScrollView>
     </SafeAreaView>
   );
