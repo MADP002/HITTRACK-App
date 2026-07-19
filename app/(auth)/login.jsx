@@ -82,9 +82,16 @@ export default function LoginScreen() {
         return;
       }
 
-      // Email verification gate — enforced ONLY for accounts flagged at signup
-      // (existing users have no flag, so they're never locked out).
-      if (data.requiresEmailVerification && !cred.user.emailVerified) {
+      // ── Email verification gate ──
+      // Enforced ONLY for accounts flagged at SELF-signup, so:
+      //   • existing users have no flag          → never locked out
+      //   • admin-created staff (createdByAdmin) → never locked out
+      // The point of the gate is to stop people self-registering with fake
+      // emails. An admin adding a coach has already vetted them, and the
+      // admin can't complete the verification on the coach's behalf — so
+      // gating those accounts just strands them at the login screen.
+      const selfRegistered = !data.createdByAdmin;
+      if (selfRegistered && data.requiresEmailVerification && !cred.user.emailVerified) {
         setUnverifiedCreds({ email: email.trim(), password });
         await signOut(auth);
         setErrors({ general: 'Please verify your email before logging in — check your inbox (and spam) for the verification link.' });
@@ -140,7 +147,20 @@ export default function LoginScreen() {
       await signOut(auth);
       Alert.alert('Verification sent', `A new verification link was sent to ${unverifiedCreds.email}. Open it, then log in.`);
     } catch (e) {
-      Alert.alert('Could not resend', 'Please try logging in again to resend the verification email.');
+      console.error('[resendVerification] failed:', e);
+      const msgs = {
+        // Firebase throttles verification emails. One was already sent at
+        // signup, so an immediate resend is the most common failure here.
+        'auth/too-many-requests': 'Too many requests — a verification email was already sent. Check your inbox and spam folder, then wait a few minutes before resending.',
+        'auth/invalid-credential': 'That password no longer matches this account. Log in again to resend.',
+        'auth/wrong-password': 'That password no longer matches this account. Log in again to resend.',
+        'auth/user-not-found': 'No account found with that email.',
+        'auth/network-request-failed': 'No internet connection. Please check your network.',
+      };
+      Alert.alert(
+        'Could not resend',
+        msgs[e.code] || `Could not resend (${e.code || e.message || 'unknown error'}). Check your inbox first — the original link may still work.`
+      );
     } finally {
       setLoading(false);
     }
