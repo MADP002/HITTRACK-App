@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, db, createAuthUserDetached } from '../../firebase';
+import { sendPasswordResetEmail } from 'firebase/auth';
 import {
   collection, getDocs, doc, getDoc, updateDoc, deleteDoc,
   addDoc, setDoc, serverTimestamp, onSnapshot, query,
@@ -372,11 +373,10 @@ export default function AdminUsersScreen() {
         await setDoc(doc(db, 'users', uid), {
           uid, name: coachForm.name.trim(), email,
           role: 'coach', approved: true, status: 'active', programSetupDone: true,
-          // Admin-created staff are pre-vetted, so login is NOT gated on
-          // email verification (the admin can't verify on their behalf).
-          // A verification link is still sent so they can confirm the
-          // address if they want. login.jsx skips the gate for createdByAdmin.
-          requiresEmailVerification: false,
+          // Coaches must verify their email before their first login, same
+          // as members — only real addresses can be used. If they never get
+          // the link, the admin can hit "Resend Setup Email" on the roster.
+          requiresEmailVerification: true,
           experienceYears: parseInt(coachForm.experienceYears, 10) || 0,
           specialization:  coachForm.specialization.trim(),
           certifications:  coachForm.certifications.trim(),
@@ -400,7 +400,7 @@ export default function AdminUsersScreen() {
       setCoachForm({ name: '', email: '', phone: '', password: '', experienceYears: '', specialization: '', certifications: '', bio: '' });
       setCoachFormErrors({});
       loadUsers();
-      Alert.alert('✅ Coach Created', `${coachForm.name.trim()} can log in right away. Share the temporary password with them.`);
+      Alert.alert('✅ Coach Created', `${coachForm.name.trim()} must open the emailed verification link before their first login. Share the temporary password with them too.`);
     } catch (err) {
       console.error('[addCoach] failed:', err);
       const map = {
@@ -418,6 +418,41 @@ export default function AdminUsersScreen() {
               : `Could not create the coach account: ${err.code || err.message || 'unknown error'}`),
       });
     } finally { setCoachSaving(false); }
+  };
+
+  // ════════════════════════════════════════════════════════
+  //  RESEND SETUP EMAIL — the admin's escape hatch when a coach
+  //  can't get past the email-verification gate.
+  //
+  //  The client SDK can't call sendEmailVerification for ANOTHER user
+  //  (it needs that user's own auth session). But a password-reset email
+  //  can be sent to any address, and completing a Firebase password
+  //  reset ALSO marks the address as verified. So this one action both
+  //  lets the coach set their own password and clears the gate.
+  // ════════════════════════════════════════════════════════
+  const resendCoachSetup = (coach) => {
+    if (!coach?.email) { Alert.alert('No email', 'That coach has no email on file.'); return; }
+    Alert.alert(
+      'Resend Setup Email?',
+      `Send ${coach.name} a setup link at ${coach.email}? Opening it lets them set their own password AND verifies their email, which clears the login gate.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Send', onPress: async () => {
+            try {
+              await sendPasswordResetEmail(auth, coach.email);
+              Alert.alert('📧 Sent', `Setup link sent to ${coach.email}.`);
+            } catch (err) {
+              const map = {
+                'auth/user-not-found': 'No auth account found for that email.',
+                'auth/invalid-email': 'That email address looks invalid.',
+                'auth/too-many-requests': 'Too many requests — wait a few minutes and try again.',
+                'auth/network-request-failed': 'No internet connection.',
+              };
+              Alert.alert('Could not send', map[err.code] || err.code || 'Please try again.');
+            }
+          } },
+      ]
+    );
   };
 
   const approveCoach = async (coach) => {
@@ -1022,6 +1057,11 @@ export default function AdminUsersScreen() {
                     <Text style={s.coachEmail}>{c.email || '—'}</Text>
                   </View>
                   <View style={[s.statusDot, { backgroundColor: isActive ? C.green : C.red }]} />
+                  {/* Escape hatch for the email-verification gate — sends a
+                      password-reset link, which also verifies the address. */}
+                  <TouchableOpacity style={[s.coachActionBtn, { borderColor: C.blue + '44' }]} onPress={() => resendCoachSetup(c)}>
+                    <Ionicons name="mail-outline" size={16} color={C.blue} />
+                  </TouchableOpacity>
                   <TouchableOpacity style={s.coachActionBtn} onPress={() => toggleCoachStatus(c)}>
                     <Ionicons name={isActive ? 'pause-outline' : 'play-outline'} size={16} color={isActive ? C.red : C.green} />
                   </TouchableOpacity>
