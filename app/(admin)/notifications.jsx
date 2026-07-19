@@ -39,6 +39,13 @@ export default function AdminNotificationsScreen() {
   const [form,         setForm]         = useState({ title: '', message: '', audience: 'all' });
   const [posting,      setPosting]      = useState(false);
   const [clearingActivity, setClearingActivity] = useState(false);
+
+  // Promos — member-facing marketing banners (mirrors web AdminDashboard)
+  const [promos,         setPromos]         = useState([]);
+  const [showPromo,      setShowPromo]      = useState(false);
+  const [editingPromoId, setEditingPromoId] = useState(null);
+  const [promoSaving,    setPromoSaving]    = useState(false);
+  const [promoForm,      setPromoForm]      = useState({ title: '', message: '', highlight: '', validUntil: '' });
  
   // Load admin profile
   useEffect(() => {
@@ -72,6 +79,70 @@ export default function AdminNotificationsScreen() {
   }, []);
 
   const realAnnouncements = allNotifs.filter(n => !n.type || !SYSTEM_EVENT_TYPES.includes(n.type));
+
+  // ── Promos: load (real-time) ──────────────────────────────────────────
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, 'promos'), snap => {
+      setPromos(
+        snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+      );
+    }, e => console.warn('Promo listener:', e));
+    return () => unsub();
+  }, []);
+
+  // A promo is LIVE when it's active and hasn't passed its end date.
+  // Expiry is DERIVED from the date, never stored (same rule as membership).
+  const isPromoLive = (p) => {
+    if (!p?.active) return false;
+    if (!p.validUntil) return true;
+    return new Date(p.validUntil + 'T23:59:59').getTime() >= Date.now();
+  };
+
+  const savePromo = async () => {
+    if (!promoForm.title.trim() || !promoForm.message.trim()) {
+      Alert.alert('Missing info', 'Please fill in both the title and the message.');
+      return;
+    }
+    setPromoSaving(true);
+    try {
+      if (editingPromoId) {
+        await updateDoc(doc(db, 'promos', editingPromoId), {
+          title: promoForm.title.trim(), message: promoForm.message.trim(),
+          highlight: promoForm.highlight.trim(), validUntil: promoForm.validUntil || null,
+          editedAt: serverTimestamp(), editedBy: adminProfile.name || 'Admin',
+        });
+      } else {
+        const ref = doc(collection(db, 'promos'));
+        await setDoc(ref, {
+          id: ref.id,
+          title: promoForm.title.trim(), message: promoForm.message.trim(),
+          highlight: promoForm.highlight.trim(), validUntil: promoForm.validUntil || null,
+          active: true,
+          createdAt: serverTimestamp(), createdBy: adminProfile.name || 'Admin',
+        });
+      }
+      setShowPromo(false); setEditingPromoId(null);
+      setPromoForm({ title: '', message: '', highlight: '', validUntil: '' });
+    } catch (e) {
+      Alert.alert('Error', 'Could not save the promo. Please try again.');
+    } finally { setPromoSaving(false); }
+  };
+
+  const togglePromo = async (p) => {
+    try { await updateDoc(doc(db, 'promos', p.id), { active: !p.active }); }
+    catch (e) { Alert.alert('Error', e.message); }
+  };
+
+  const deletePromo = (p) => {
+    Alert.alert('Delete Promo?', `Delete "${p.title}"? This cannot be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+          try { await deleteDoc(doc(db, 'promos', p.id)); }
+          catch (e) { Alert.alert('Error', e.message); }
+        } },
+    ]);
+  };
  
   const openEdit = (n) => {
     setEditingId(n.id);
@@ -163,6 +234,77 @@ export default function AdminNotificationsScreen() {
   return (
     <SafeAreaView edges={['top']} style={s.safe}>
       {/* Post/Edit modal */}
+      {/* ── PROMO CREATE / EDIT ── */}
+      <Modal visible={showPromo} transparent animationType="slide" onRequestClose={() => !promoSaving && setShowPromo(false)}>
+        <View style={s.modalOverlay}>
+          <View style={[s.modalCard, { maxHeight: '86%' }]}>
+            <View style={s.modalHeader}>
+              <Text style={s.modalTitle}>{editingPromoId ? '✏️ Edit Promo' : '🎉 New Promo'}</Text>
+              <TouchableOpacity onPress={() => !promoSaving && setShowPromo(false)}>
+                <Ionicons name="close" size={22} color={C.gray} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <Text style={s.promoModalHint}>
+                This appears as a banner on every member's home screen, on both mobile and web.
+              </Text>
+
+              <Text style={s.fieldLabel}>Title</Text>
+              <TextInput
+                style={s.inputBox}
+                placeholder="e.g. Summer Sale"
+                placeholderTextColor={C.gray}
+                value={promoForm.title}
+                onChangeText={t => setPromoForm(p => ({ ...p, title: t }))}
+              />
+
+              <Text style={s.fieldLabel}>Message</Text>
+              <TextInput
+                style={[s.inputBox, { minHeight: 90, textAlignVertical: 'top' }]}
+                placeholder="e.g. Get 20% off any 3-month plan when you renew this month."
+                placeholderTextColor={C.gray}
+                value={promoForm.message}
+                onChangeText={t => setPromoForm(p => ({ ...p, message: t }))}
+                multiline
+              />
+
+              <Text style={s.fieldLabel}>Badge (optional)</Text>
+              <TextInput
+                style={s.inputBox}
+                placeholder="e.g. 20% OFF"
+                placeholderTextColor={C.gray}
+                value={promoForm.highlight}
+                onChangeText={t => setPromoForm(p => ({ ...p, highlight: t }))}
+              />
+
+              <Text style={s.fieldLabel}>Valid Until (optional)</Text>
+              <TextInput
+                style={s.inputBox}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={C.gray}
+                value={promoForm.validUntil}
+                onChangeText={t => setPromoForm(p => ({ ...p, validUntil: t.replace(/[^\d-]/g, '').slice(0, 10) }))}
+                keyboardType="numbers-and-punctuation"
+              />
+              <Text style={s.fieldHint}>Leave blank for no end date. Format: 2026-12-31</Text>
+
+              <TouchableOpacity
+                style={[s.savePromoBtn, promoSaving && { opacity: 0.7 }]}
+                onPress={savePromo}
+                disabled={promoSaving}
+                activeOpacity={0.85}
+              >
+                {promoSaving
+                  ? <ActivityIndicator color="#fff" />
+                  : <Text style={s.savePromoBtnText}>{editingPromoId ? 'Save Changes' : 'Publish Promo'}</Text>}
+              </TouchableOpacity>
+              <View style={{ height: 16 }} />
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={showPost} transparent animationType="slide" onRequestClose={closePost}>
         <View style={s.modalOverlay}>
           <View style={s.modalCard}>
@@ -240,8 +382,9 @@ export default function AdminNotificationsScreen() {
       {/* Sub-tab toggle */}
       <View style={s.subTabRow}>
         {[
-          { id: 'announcements', icon: 'megaphone-outline', label: 'Announcements', count: realAnnouncements.length, color: C.gold },
-          { id: 'activity',      icon: 'flash-outline',     label: 'Activity Feed',  count: activity.length,            color: C.blue },
+          { id: 'announcements', icon: 'megaphone-outline', label: 'News',    count: realAnnouncements.length,      color: C.gold },
+          { id: 'promos',        icon: 'pricetag-outline',  label: 'Promos',  count: promos.filter(isPromoLive).length, color: C.purple },
+          { id: 'activity',      icon: 'flash-outline',     label: 'Activity',count: activity.length,               color: C.blue },
         ].map(t => {
           const active = subTab === t.id;
           return (
@@ -261,6 +404,80 @@ export default function AdminNotificationsScreen() {
         })}
       </View>
      
+      {/* ── PROMOS ── */}
+      {subTab === 'promos' && (
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+          <View style={s.promoHint}>
+            <Ionicons name="information-circle-outline" size={16} color={C.purple} />
+            <Text style={s.promoHintText}>
+              Live promos appear as a banner on every member's home screen (mobile + web). Hide one to pull it without deleting it.
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={s.newPromoBtn}
+            onPress={() => { setEditingPromoId(null); setPromoForm({ title: '', message: '', highlight: '', validUntil: '' }); setShowPromo(true); }}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="add-circle-outline" size={18} color="#fff" />
+            <Text style={s.newPromoBtnText}>New Promo</Text>
+          </TouchableOpacity>
+
+          {promos.length === 0 ? (
+            <View style={s.emptyBox}>
+              <Text style={{ fontSize: 48 }}>🎉</Text>
+              <Text style={s.emptyTitle}>No Promos Yet</Text>
+              <Text style={s.emptySub}>Create one to advertise an offer to members</Text>
+            </View>
+          ) : promos.map(p => {
+            const live = isPromoLive(p);
+            const expired = p.active && p.validUntil && !live;
+            return (
+              <View key={p.id} style={[s.promoCard, { borderColor: live ? C.purple + '59' : C.border, opacity: live ? 1 : 0.65 }]}>
+                <View style={s.promoCardTop}>
+                  <Text style={{ fontSize: 22 }}>{live ? '🎉' : expired ? '⌛' : '⏸'}</Text>
+                  <View style={{ flex: 1 }}>
+                    <View style={s.promoTitleRow}>
+                      <Text style={s.promoCardTitle}>{p.title}</Text>
+                      {!!p.highlight && (
+                        <View style={s.promoBadge}><Text style={s.promoBadgeText}>{p.highlight}</Text></View>
+                      )}
+                    </View>
+                    <View style={[s.promoState, { backgroundColor: live ? C.green + '22' : C.border }]}>
+                      <Text style={[s.promoStateText, { color: live ? C.green : C.gray }]}>
+                        {live ? 'LIVE' : expired ? 'EXPIRED' : 'HIDDEN'}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <Text style={s.promoCardMsg}>{p.message}</Text>
+                <Text style={s.promoCardMeta}>
+                  {p.validUntil ? `Valid until ${p.validUntil}` : 'No end date'} · by {p.createdBy || 'Admin'}
+                </Text>
+                <View style={s.promoActions}>
+                  <TouchableOpacity
+                    style={[s.promoActionBtn, { borderColor: C.blue + '44' }]}
+                    onPress={() => {
+                      setEditingPromoId(p.id);
+                      setPromoForm({ title: p.title || '', message: p.message || '', highlight: p.highlight || '', validUntil: p.validUntil || '' });
+                      setShowPromo(true);
+                    }}
+                  >
+                    <Text style={[s.promoActionText, { color: C.blue }]}>✏️ Edit</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[s.promoActionBtn, { borderColor: C.gold + '44' }]} onPress={() => togglePromo(p)}>
+                    <Text style={[s.promoActionText, { color: C.gold }]}>{p.active ? '⏸ Hide' : '▶ Show'}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[s.promoActionBtn, { borderColor: C.red + '44' }]} onPress={() => deletePromo(p)}>
+                    <Text style={[s.promoActionText, { color: C.red }]}>🗑</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })}
+        </ScrollView>
+      )}
+
       {/* ── ANNOUNCEMENTS ── */}
       {subTab === 'announcements' && (
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -384,6 +601,30 @@ const s = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: '900', color: C.white },
   postFab: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.gold, borderRadius: 50, paddingHorizontal: 16, paddingVertical: 10 },
   postFabText: { color: '#000', fontSize: 13, fontWeight: '800' },
+  // ── Promos ──
+  promoHint:      { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.purple + '12', borderWidth: 1, borderColor: C.purple + '33', borderRadius: 12, padding: 12, marginBottom: 12 },
+  promoHintText:  { flex: 1, fontSize: 12, color: C.purple, lineHeight: 18 },
+  newPromoBtn:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.purple, borderRadius: 14, height: 50, marginBottom: 14 },
+  newPromoBtnText:{ fontSize: 14, fontWeight: '800', color: '#fff', letterSpacing: 0.5 },
+  promoCard:      { backgroundColor: C.card, borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 12 },
+  promoCardTop:   { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  promoTitleRow:  { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  promoCardTitle: { fontSize: 15, fontWeight: '800', color: C.white },
+  promoBadge:     { backgroundColor: C.purple + '2a', borderWidth: 1, borderColor: C.purple + '66', borderRadius: 50, paddingHorizontal: 9, paddingVertical: 2 },
+  promoBadgeText: { fontSize: 9, fontWeight: '800', color: C.purple, letterSpacing: 0.4 },
+  promoState:     { alignSelf: 'flex-start', borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, marginTop: 6 },
+  promoStateText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
+  promoCardMsg:   { fontSize: 13, color: C.lightGray, lineHeight: 19, marginTop: 10 },
+  promoCardMeta:  { fontSize: 10, color: C.gray, marginTop: 8 },
+  promoActions:   { flexDirection: 'row', gap: 8, marginTop: 12 },
+  promoActionBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 10, borderWidth: 1, backgroundColor: C.inputBg },
+  promoActionText:{ fontSize: 12, fontWeight: '700' },
+  promoModalHint: { fontSize: 12, color: C.gray, lineHeight: 18, marginBottom: 14 },
+  inputBox:       { backgroundColor: C.inputBg, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12, color: C.white, fontSize: 15, marginBottom: 4 },
+  fieldHint:      { fontSize: 11, color: C.gray, marginTop: 4, marginBottom: 4 },
+  savePromoBtn:   { backgroundColor: C.purple, borderRadius: 12, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 18 },
+  savePromoBtnText:{ color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: 0.6 },
+
   subTabRow: { flexDirection: 'row', gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.border },
   subTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
   subTabText:      { fontSize: 12, fontWeight: '700', color: C.gray },

@@ -127,10 +127,16 @@ export default function AdminOverviewScreen() {
             <Text style={s.adminBadgeText}>ADMIN PORTAL</Text>
           </View>
         </View>
-        <TouchableOpacity style={s.logoutBtn} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={16} color={C.red} />
-          <Text style={s.logoutBtnText}>Logout</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <TouchableOpacity style={s.reportBtn} onPress={() => router.push('/(admin)/daily-report')}>
+            <Ionicons name="document-text-outline" size={16} color={C.green} />
+            <Text style={s.reportBtnText}>Report</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.logoutBtn} onPress={handleLogout}>
+            <Ionicons name="log-out-outline" size={16} color={C.red} />
+            <Text style={s.logoutBtnText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
@@ -285,6 +291,8 @@ const s = StyleSheet.create({
   topBarBrand:   { fontSize: 22, fontWeight: '900', color: C.white },
   adminBadge:    { backgroundColor: C.red + '22', borderRadius: 50, borderWidth: 1, borderColor: C.red + '44', paddingHorizontal: 10, paddingVertical: 2, marginTop: 3, alignSelf: 'flex-start' },
   adminBadgeText:{ fontSize: 9, fontWeight: '800', color: C.red, letterSpacing: 1 },
+  reportBtn:     { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.green + '18', borderRadius: 50, borderWidth: 1, borderColor: C.green + '44', paddingHorizontal: 14, paddingVertical: 8 },
+  reportBtnText: { fontSize: 12, fontWeight: '800', color: C.green },
   logoutBtn:     { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.red + '18', borderRadius: 50, borderWidth: 1, borderColor: C.red + '44', paddingHorizontal: 14, paddingVertical: 8 },
   logoutBtnText: { fontSize: 12, fontWeight: '700', color: C.red },
 

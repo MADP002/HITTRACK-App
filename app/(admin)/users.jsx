@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { auth, db } from '../../firebase';
+import { auth, db, createAuthUserDetached } from '../../firebase';
 import {
   collection, getDocs, doc, getDoc, updateDoc, deleteDoc,
   addDoc, setDoc, serverTimestamp, onSnapshot, query,
@@ -58,6 +58,15 @@ export default function AdminUsersScreen() {
   const [remindedThisCycle, setRemindedThisCycle] = useState({});
   const [subFilter,     setSubFilter]     = useState('all'); // subscription status filter
   const [extendPlan,    setExtendPlan]    = useState('Monthly'); // named plan for the Extend modal
+
+  // Admin-created coach accounts — coaches are NOT created via public signup
+  const [showAddCoach,    setShowAddCoach]    = useState(false);
+  const [coachSaving,     setCoachSaving]     = useState(false);
+  const [coachFormErrors, setCoachFormErrors] = useState({});
+  const [coachForm,       setCoachForm]       = useState({
+    name: '', email: '', phone: '', password: '',
+    experienceYears: '', specialization: '', certifications: '', bio: '',
+  });
 
   // Load admin profile
   useEffect(() => {
@@ -329,6 +338,69 @@ export default function AdminUsersScreen() {
   };
 
   // ── COACH ACTIONS ─────────────────────────────────────────────
+  // ════════════════════════════════════════════════════════
+  //  ADMIN-CREATED COACH ACCOUNTS  (mirrors web AdminDashboard)
+  //  Coaches are NOT created through public signup — the admin adds
+  //  them here. The Auth account is created on a detached secondary
+  //  app (see firebase.js) so the admin's own session is never signed
+  //  out. The coach is created already-approved and must verify their
+  //  email before they can log in.
+  // ════════════════════════════════════════════════════════
+  const validateCoachForm = () => {
+    const f = coachForm, e = {};
+    if (!f.name.trim())  e.name  = 'Full name is required.';
+    if (!f.email.trim()) e.email = 'Email is required.';
+    else if (!/\S+@\S+\.\S+/.test(f.email)) e.email = 'Enter a valid email address.';
+    if (!f.password) e.password = 'Set a temporary password.';
+    else if (f.password.length < 8) e.password = 'Must be at least 8 characters.';
+    const yrs = parseInt(f.experienceYears, 10);
+    if (!String(f.experienceYears).trim() || isNaN(yrs) || yrs < 0) e.experienceYears = 'Enter years of experience.';
+    if (!f.specialization.trim()) e.specialization = 'Enter a specialization (e.g. Boxing).';
+    if (!f.certifications.trim()) e.certifications = 'List at least one certification.';
+    setCoachFormErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const createCoach = async () => {
+    if (!validateCoachForm()) return;
+    setCoachSaving(true);
+    const email = coachForm.email.trim().toLowerCase();
+    try {
+      const uid = await createAuthUserDetached(email, coachForm.password);
+      await setDoc(doc(db, 'users', uid), {
+        uid, name: coachForm.name.trim(), email,
+        role: 'coach', approved: true, status: 'active', programSetupDone: true,
+        requiresEmailVerification: true,
+        experienceYears: parseInt(coachForm.experienceYears, 10) || 0,
+        specialization:  coachForm.specialization.trim(),
+        certifications:  coachForm.certifications.trim(),
+        bio:             coachForm.bio.trim(),
+        ...(coachForm.phone.trim() ? { phone: coachForm.phone.trim() } : {}),
+        createdByAdmin: true,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      });
+      try {
+        await logActivity({
+          type: 'coach_added', actorName: adminProfile.name || 'Admin', actorRole: 'admin',
+          payload: { coachName: coachForm.name.trim(), coachEmail: email, specialization: coachForm.specialization.trim() },
+        });
+      } catch (_) {}
+      setShowAddCoach(false);
+      setCoachForm({ name: '', email: '', phone: '', password: '', experienceYears: '', specialization: '', certifications: '', bio: '' });
+      setCoachFormErrors({});
+      loadUsers();
+      Alert.alert('✅ Coach Created', `${coachForm.name.trim()} can log in once they verify their email. Share the temporary password with them.`);
+    } catch (err) {
+      const map = {
+        'auth/email-already-in-use': 'That email already has an account.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/weak-password': 'Password is too weak — use 8+ characters.',
+        'auth/network-request-failed': 'Network error. Check your connection.',
+      };
+      setCoachFormErrors({ general: map[err.code] || 'Could not create the coach account. Please try again.' });
+    } finally { setCoachSaving(false); }
+  };
+
   const approveCoach = async (coach) => {
     Alert.alert('Approve Coach?', `Approve ${coach.name} as a coach?`, [
       { text: 'Cancel', style: 'cancel' },
@@ -396,6 +468,100 @@ export default function AdminUsersScreen() {
   return (
     <SafeAreaView edges={['top']} style={s.safe}>
       {/* ── LEVEL CONTROL MODAL ── */}
+      {/* ── ADD COACH (admin-only coach account creation) ── */}
+      <Modal visible={showAddCoach} transparent animationType="slide" onRequestClose={() => !coachSaving && setShowAddCoach(false)}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <View style={s.modalOverlay}>
+            <View style={[s.modalCard, { maxHeight: '88%' }]}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>🥊 Add Coach</Text>
+                <TouchableOpacity onPress={() => !coachSaving && setShowAddCoach(false)}>
+                  <Ionicons name="close" size={22} color={C.gray} />
+                </TouchableOpacity>
+              </View>
+              <Text style={s.modalSub}>
+                Coach accounts are created here by an admin — they can't be self-registered. The coach gets a
+                verification email and must verify before their first login. Share the temporary password with them.
+              </Text>
+
+              <ScrollView style={{ marginTop: 14 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                {coachFormErrors.general ? (
+                  <View style={s.errorBox}>
+                    <Ionicons name="alert-circle-outline" size={16} color={C.red} />
+                    <Text style={s.errorBoxText}>{coachFormErrors.general}</Text>
+                  </View>
+                ) : null}
+
+                {[
+                  { k: 'name',            label: 'Full Name',                  ph: 'e.g. Juan Dela Cruz', cap: 'words' },
+                  { k: 'email',           label: 'Email Address',              ph: 'coach@email.com',     kb: 'email-address' },
+                  { k: 'phone',           label: 'Phone Number (optional)',    ph: '09XXXXXXXXX',         kb: 'phone-pad' },
+                  { k: 'password',        label: 'Temporary Password',         ph: '8+ characters' },
+                  { k: 'experienceYears', label: 'Years of Experience',        ph: 'e.g. 5',              kb: 'number-pad', numeric: true },
+                  { k: 'specialization',  label: 'Specialization / Discipline',ph: 'e.g. Boxing, Muay Thai', cap: 'words' },
+                ].map(f => (
+                  <View key={f.k} style={s.fieldGroup}>
+                    <Text style={s.fieldLabel}>{f.label}</Text>
+                    <View style={[s.inputRow, coachFormErrors[f.k] && { borderColor: C.red }]}>
+                      <TextInput
+                        style={s.input}
+                        placeholder={f.ph}
+                        placeholderTextColor={C.gray}
+                        value={coachForm[f.k]}
+                        onChangeText={t => {
+                          const v = f.numeric ? t.replace(/\D/g, '').slice(0, 2) : t;
+                          setCoachForm(p => ({ ...p, [f.k]: v }));
+                          setCoachFormErrors(er => ({ ...er, [f.k]: null, general: null }));
+                        }}
+                        keyboardType={f.kb || 'default'}
+                        autoCapitalize={f.cap || 'none'}
+                        autoCorrect={false}
+                      />
+                    </View>
+                    {coachFormErrors[f.k] ? <Text style={s.fieldError}>{coachFormErrors[f.k]}</Text> : null}
+                  </View>
+                ))}
+
+                {[
+                  { k: 'certifications', label: 'Certifications / Credentials', ph: 'e.g. Certified Boxing Instructor (2020); first-aid certified' },
+                  { k: 'bio',            label: 'Short Bio (optional)',         ph: 'Coaching style and background' },
+                ].map(f => (
+                  <View key={f.k} style={s.fieldGroup}>
+                    <Text style={s.fieldLabel}>{f.label}</Text>
+                    <View style={[s.inputRowMulti, coachFormErrors[f.k] && { borderColor: C.red }]}>
+                      <TextInput
+                        style={[s.input, { textAlignVertical: 'top', minHeight: 48 }]}
+                        placeholder={f.ph}
+                        placeholderTextColor={C.gray}
+                        value={coachForm[f.k]}
+                        onChangeText={t => {
+                          setCoachForm(p => ({ ...p, [f.k]: t }));
+                          setCoachFormErrors(er => ({ ...er, [f.k]: null, general: null }));
+                        }}
+                        multiline
+                      />
+                    </View>
+                    {coachFormErrors[f.k] ? <Text style={s.fieldError}>{coachFormErrors[f.k]}</Text> : null}
+                  </View>
+                ))}
+
+                <TouchableOpacity
+                  style={[s.createCoachBtn, coachSaving && { opacity: 0.7 }]}
+                  onPress={createCoach}
+                  disabled={coachSaving}
+                  activeOpacity={0.85}
+                >
+                  {coachSaving
+                    ? <ActivityIndicator color="#fff" />
+                    : <Text style={s.createCoachBtnText}>Create Coach Account</Text>}
+                </TouchableOpacity>
+                <View style={{ height: 20 }} />
+              </ScrollView>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
       <Modal visible={showLevel} transparent animationType="slide" onRequestClose={() => setShowLevel(false)}>
         <View style={s.modalOverlay}>
           <View style={s.modalCard}>
@@ -814,6 +980,12 @@ export default function AdminUsersScreen() {
             </View>
           )}
 
+          {/* Add coach — coaches are created by admin only, not public signup */}
+          <TouchableOpacity style={s.addCoachBtn} onPress={() => { setCoachFormErrors({}); setShowAddCoach(true); }} activeOpacity={0.85}>
+            <Ionicons name="person-add-outline" size={18} color={C.blue} />
+            <Text style={s.addCoachBtnText}>＋ Add Coach</Text>
+          </TouchableOpacity>
+
           {/* Active coaches */}
           <View style={s.card}>
             <Text style={s.cardTitle}>🥊 Approved Coaches ({coaches.length})</Text>
@@ -1026,6 +1198,20 @@ const s = StyleSheet.create({
   headerCount: { fontSize: 12, color: C.gray },
   pendingBadge: { backgroundColor: C.gold + '22', borderRadius: 50, borderWidth: 1, borderColor: C.gold + '44', paddingHorizontal: 10, paddingVertical: 3 },
   pendingBadgeText: { fontSize: 10, fontWeight: '800', color: C.gold },
+  // Add-coach (admin-created coach accounts)
+  addCoachBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.blue + '14', borderWidth: 1, borderColor: C.blue + '44', borderRadius: 14, height: 50, marginBottom: 14 },
+  addCoachBtnText: { fontSize: 14, fontWeight: '800', color: C.blue },
+  errorBox:        { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.errorBg, borderRadius: 10, borderWidth: 1, borderColor: C.red, padding: 12, marginBottom: 14 },
+  errorBoxText:    { color: C.red, fontSize: 13, flex: 1, lineHeight: 18 },
+  fieldGroup:      { marginBottom: 14 },
+  fieldLabel:      { fontSize: 12, fontWeight: '700', color: C.lightGray, marginBottom: 6, letterSpacing: 0.4 },
+  inputRow:        { flexDirection: 'row', alignItems: 'center', backgroundColor: C.inputBg, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, height: 50 },
+  inputRowMulti:   { backgroundColor: C.inputBg, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 10, minHeight: 72 },
+  input:           { flex: 1, color: C.white, fontSize: 15 },
+  fieldError:      { color: C.red, fontSize: 12, marginTop: 5, marginLeft: 2 },
+  createCoachBtn:  { backgroundColor: C.blue, borderRadius: 12, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 4 },
+  createCoachBtnText: { color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: 0.6 },
+
   subTabRow: { flexDirection: 'row', gap: 8, padding: 12, borderBottomWidth: 1, borderBottomColor: C.border },
   subTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
   subTabActive: { backgroundColor: C.red + '18', borderColor: C.red + '44' },

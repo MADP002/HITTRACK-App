@@ -45,6 +45,7 @@ export default function AdminLayout() {
       <Tabs.Screen name="classes"       options={{ title: 'Classes',   tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'calendar'     : 'calendar-outline'}     size={22} color={color} /> }} />
       <Tabs.Screen name="notifications" options={{ title: 'Notify',    tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'megaphone'    : 'megaphone-outline'}    size={22} color={color} /> }} />
       <Tabs.Screen name="member-detail" options={{ href: null }} />
+      <Tabs.Screen name="daily-report"  options={{ href: null }} />
     </Tabs>
   );
 }
