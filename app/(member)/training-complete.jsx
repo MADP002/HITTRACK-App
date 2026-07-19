@@ -526,7 +526,7 @@ export default function TrainingCompleteScreen() {
 
           {/* ── VIEW TRAINING REPORT ── */}
           <TouchableOpacity
-            style={{ flexDirection:'row', alignItems:'center', justifyContent:'center', gap:8, backgroundColor:'#1E1E1E', borderWidth:1, borderColor:'#2A2A2A', borderRadius:14, paddingVertical:14, marginBottom:10 }}
+            style={{ flexDirection:'row', alignItems:'center', justifyContent:'center', gap:8, backgroundColor:C.card, borderWidth:1, borderColor:C.cardAlt, borderRadius:14, paddingVertical:14, marginBottom:10 }}
             onPress={() => router.push('/(member)/training-report')} activeOpacity={0.85}>
             <Ionicons name="bar-chart-outline" size={18} color="#F5C842" />
             <Text style={{ fontSize:14, fontWeight:'800', color:'#F5C842' }}>View Training Report</Text>
@@ -634,7 +634,7 @@ const s = StyleSheet.create({
 
   // Coach picker modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  modalCard:    { backgroundColor: '#161616', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderWidth: 1, borderColor: C.border, gap: 4 },
+  modalCard:    { backgroundColor: C.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderWidth: 1, borderColor: C.border, gap: 4 },
   modalHeader:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   modalTitle:   { fontSize: 18, fontWeight: '900', color: C.white },
   coachRow:        { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 14, marginBottom: 4 },

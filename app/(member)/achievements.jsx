@@ -93,15 +93,15 @@ function BadgeCard({ badge, unlocked, progress }) {
       styles.badgeCard,
       unlocked
         ? { backgroundColor: r.bg, borderColor: r.border }
-        : { backgroundColor: '#0F0F0F', borderColor: '#1A1A1A' },
+        : { backgroundColor: C.bg, borderColor: C.card },
     ]}>
       {/* Rarity label */}
       <View style={[
         styles.rarityTag,
-        { backgroundColor: unlocked ? r.text + '18' : '#1A1A1A',
-          borderColor:      unlocked ? r.text + '33' : '#222' },
+        { backgroundColor: unlocked ? r.text + '18' : C.card,
+          borderColor:      unlocked ? r.text + '33' : C.cardAlt },
       ]}>
-        <Text style={[styles.rarityText, { color: unlocked ? r.text : '#333' }]}>
+        <Text style={[styles.rarityText, { color: unlocked ? r.text : C.border }]}>
           {badge.rarity}
         </Text>
       </View>
@@ -119,22 +119,22 @@ function BadgeCard({ badge, unlocked, progress }) {
       </Text>
 
       {/* Title */}
-      <Text style={[styles.badgeTitle, { color: unlocked ? r.text : '#444' }]}>
+      <Text style={[styles.badgeTitle, { color: unlocked ? r.text : C.gray }]}>
         {badge.title}
       </Text>
 
       {/* Description */}
-      <Text style={[styles.badgeDesc, { color: unlocked ? '#aaa' : '#333' }]}>
+      <Text style={[styles.badgeDesc, { color: unlocked ? '#aaa' : C.border }]}>
         {badge.desc}
       </Text>
 
       {/* XP Badge */}
       <View style={[
         styles.xpBadge,
-        { backgroundColor: unlocked ? r.text + '18' : '#1A1A1A',
-          borderColor:      unlocked ? r.text + '33' : '#222' },
+        { backgroundColor: unlocked ? r.text + '18' : C.card,
+          borderColor:      unlocked ? r.text + '33' : C.cardAlt },
       ]}>
-        <Text style={[styles.xpText, { color: unlocked ? r.text : '#333' }]}>
+        <Text style={[styles.xpText, { color: unlocked ? r.text : C.border }]}>
           {unlocked ? '+' : ''}{badge.xp} XP
         </Text>
       </View>
@@ -468,14 +468,14 @@ const styles = StyleSheet.create({
 
   progressContainer: { width: '100%', gap: 4 },
   progressBg: {
-    height: 3, backgroundColor: '#2A2A2A',
+    height: 3, backgroundColor: C.cardAlt,
     borderRadius: 50, overflow: 'hidden',
   },
   progressFill: {
     height: '100%', borderRadius: 50,
     backgroundColor: COLORS.gold + '66',
   },
-  progressText: { fontSize: 9, color: '#444', fontWeight: '700', textAlign: 'center' },
+  progressText: { fontSize: 9, color: C.gray, fontWeight: '700', textAlign: 'center' },
 
   // Empty state
   emptyBox: {

@@ -387,13 +387,13 @@ const s = StyleSheet.create({
   hiddenToggleText: { fontSize: 13, fontWeight: '700', color: C.gray },
  
   // Hidden card (grayed out)
-  hiddenCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: '#111111', borderRadius: 16, borderWidth: 1, borderColor: '#252525', padding: 14, overflow: 'hidden', opacity: 0.65 },
-  hiddenAccent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: '#333' },
-  hiddenIconBox: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#222', justifyContent: 'center', alignItems: 'center' },
+  hiddenCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: C.bg, borderRadius: 16, borderWidth: 1, borderColor: C.cardAlt, padding: 14, overflow: 'hidden', opacity: 0.65 },
+  hiddenAccent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: C.border },
+  hiddenIconBox: { width: 40, height: 40, borderRadius: 10, backgroundColor: C.cardAlt, justifyContent: 'center', alignItems: 'center' },
   hiddenTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: C.gray },
   hiddenMsg:   { fontSize: 12, color: '#555', lineHeight: 18, marginBottom: 4 },
-  hiddenFrom:  { fontSize: 10, color: '#444' },
-  hiddenBadge: { backgroundColor: '#2A2A2A', borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: '#444' },
+  hiddenFrom:  { fontSize: 10, color: C.gray },
+  hiddenBadge: { backgroundColor: C.cardAlt, borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: C.gray },
   hiddenBadgeText: { fontSize: 8, fontWeight: '800', color: C.gray },
   restoreBtn: { padding: 6, backgroundColor: C.gold + '18', borderRadius: 8, borderWidth: 1, borderColor: C.gold + '33' },
  
@@ -442,6 +442,6 @@ const s = StyleSheet.create({
  
   coachBackBtn: {
     width: 38, height: 38, borderRadius: 10,
-    backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#2A2A2A',
+    backgroundColor: C.card, borderWidth: 1, borderColor: C.cardAlt,
     justifyContent: 'center', alignItems: 'center',
   },});

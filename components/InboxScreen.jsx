@@ -831,11 +831,11 @@ const s = StyleSheet.create({
   
   // Forum divider
   forumDivider:  { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginBottom: 4, marginTop: 8 },
-  dividerLine2:  { flex: 1, height: 1, backgroundColor: '#2A2A2A' },
+  dividerLine2:  { flex: 1, height: 1, backgroundColor: C.cardAlt },
   dividerLabel2: { fontSize: 9, color: '#555', fontWeight: '700', letterSpacing: 0.8 },
   
   // Forum thread header
-  forumHeader:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#2A2A2A' },
+  forumHeader:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.cardAlt },
   forumHeaderInfo:  { flex: 1 },
   forumHeaderTitle: { fontSize: 16, fontWeight: '900', color: '#ffffff' },
   forumHeaderSub:   { fontSize: 10, color: '#888888', marginTop: 1 },

@@ -639,12 +639,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   rankTableHeaderText: {
-    fontSize: 8, fontWeight: '700', color: '#444', letterSpacing: 0.8,
+    fontSize: 8, fontWeight: '700', color: C.gray, letterSpacing: 0.8,
   },
   rankRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 12, paddingVertical: 10,
-    borderBottomWidth: 1, borderBottomColor: '#111',
+    borderBottomWidth: 1, borderBottomColor: C.bg,
     borderLeftWidth: 3, borderLeftColor: 'transparent',
   },
   rankRowMe: { backgroundColor: '#1A1500' },

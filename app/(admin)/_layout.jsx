@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { db, auth } from '../../firebase';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
+import { C } from '../../lib/theme';
 
 const RED = '#E63946';
 
@@ -26,15 +27,15 @@ export default function AdminLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#111111',
-          borderTopColor: '#1E1E1E',
+          backgroundColor: C.bg,
+          borderTopColor: C.card,
           borderTopWidth: 1,
           height: 68 + insets.bottom,
           paddingBottom: 12 + insets.bottom,
           paddingTop: 8,
         },
         tabBarActiveTintColor: RED,
-        tabBarInactiveTintColor: '#444444',
+        tabBarInactiveTintColor: C.gray,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
       }}
     >

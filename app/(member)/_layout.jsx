@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet } from 'react-native';
+import { C } from '../../lib/theme';
 
 export default function MemberLayout() {
   const insets = useSafeAreaInsets();
@@ -10,15 +11,15 @@ export default function MemberLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#111111',
-          borderTopColor: '#1E1E1E',
+          backgroundColor: C.bg,
+          borderTopColor: C.card,
           borderTopWidth: 1,
           height: 68 + insets.bottom,
           paddingBottom: 12 + insets.bottom,
           paddingTop: 8,
         },
         tabBarActiveTintColor: '#E63946',
-        tabBarInactiveTintColor: '#444444',
+        tabBarInactiveTintColor: C.gray,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
       }}
     >
@@ -89,7 +90,7 @@ export default function MemberLayout() {
 const st = StyleSheet.create({
   homeBtn: {
     width: 52, height: 52, borderRadius: 26,
-    backgroundColor: '#333333',
+    backgroundColor: C.border,
     justifyContent: 'center', alignItems: 'center',
     marginBottom: 8,
     shadowColor: '#000', shadowOffset: { width: 0, height: 4 },

@@ -475,6 +475,6 @@ const styles = StyleSheet.create({
   
   coachBackBtn: {
     width: 38, height: 38, borderRadius: 10,
-    backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#2A2A2A',
+    backgroundColor: C.card, borderWidth: 1, borderColor: C.cardAlt,
     justifyContent: 'center', alignItems: 'center',
   },});

@@ -190,7 +190,7 @@ const s = StyleSheet.create({
   metricLabel:  { fontSize: 11, fontWeight: '700' },
   metricVal:    { fontSize: 18, fontWeight: '900' },
   metricUnit:   { fontSize: 10, color: C.gray, fontWeight: '600' },
-  metricMissing:{ fontSize: 18, fontWeight: '900', color: '#444' },
+  metricMissing:{ fontSize: 18, fontWeight: '900', color: C.gray },
   barBg:        { height: 6, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 50, overflow: 'hidden' },
   comingSoon:   { fontSize: 9, color: '#555', marginTop: 5, fontStyle: 'italic' },
 

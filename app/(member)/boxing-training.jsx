@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native';
+import { C } from '../../lib/theme';
 
 export default function BoxingTrainingScreen() {
   return (
@@ -14,7 +15,7 @@ export default function BoxingTrainingScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe:   { flex: 1, backgroundColor: '#0A0A0A' },
+  safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 8 },
   emoji:  { fontSize: 48 },
   text:   { fontSize: 24, fontWeight: '900', color: '#FFFFFF' },
