@@ -12,6 +12,7 @@ import { auth, db } from '../../firebase';
 import { doc, getDoc, collection, query, orderBy, where, onSnapshot, addDoc, getDocs, deleteDoc, updateDoc, increment, runTransaction, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { isClassActive } from '../../lib/classLifecycle';
 import { canBook, computeMembershipState, daysRemaining } from '../../lib/membership';
+import { logActivity } from '../../lib/activityLog';
 import { getMemberLevel, LEVEL_COLOR as ML_COLOR } from '../../lib/memberLevel';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -275,6 +276,16 @@ export default function HomeScreen() {
           createdAt: serverTimestamp(),
         });
       });
+      // Log to the shared activity feed (mirrors web doBook) so mobile
+      // bookings show up in the admin activity feed + daily report.
+      // Best-effort — a logging failure must not undo a successful booking.
+      try {
+        await logActivity({
+          type: 'booking_created',
+          actorId: user.uid, actorName: userData?.name || 'Member', actorRole: 'member',
+          payload: { classId: cls.id, className: cls.name, classDay: cls.day, classTime: cls.time },
+        });
+      } catch (_) {}
     } catch (e) {
       const msg = String(e?.message || '');
       if (msg.startsWith('SOLD_OUT:')) Alert.alert('Class Full', msg.replace('SOLD_OUT:', ''));
@@ -293,6 +304,14 @@ export default function HomeScreen() {
       if (booking) {
         await deleteDoc(doc(db, 'bookings', booking.id));
         await updateDoc(doc(db, 'classes', cls.id), { enrolled: increment(-1) });
+        // Mirrors web doCancel — keeps the activity feed + daily report accurate.
+        try {
+          await logActivity({
+            type: 'booking_cancelled',
+            actorId: user.uid, actorName: userData?.name || 'Member', actorRole: 'member',
+            payload: { classId: cls.id, className: cls.name, classDay: cls.day, classTime: cls.time },
+          });
+        } catch (_) {}
       }
     } catch (e) { Alert.alert('Error', 'Could not unenroll. Please try again.'); }
     setEnrollingId(null);
