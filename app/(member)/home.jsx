@@ -107,6 +107,7 @@ export default function HomeScreen() {
   const [loading,           setLoading]           = useState(true);
   const [showAnnouncements, setShowAnnouncements] = useState(false);
   const [announcements,     setAnnouncements]     = useState([]);
+  const [promos,            setPromos]            = useState([]);
   const [viewedIds,         setViewedIds]         = useState(new Set());
   const [showClasses,       setShowClasses]       = useState(false);
   const [classes,           setClasses]           = useState([]);
@@ -159,6 +160,23 @@ export default function HomeScreen() {
       }, (e) => { console.warn('Announcements snapshot error:', e); });
       return () => unsub();
     } catch (e) { console.warn('Announcements error:', e); }
+  }, []);
+
+  // ── Load promos (real-time) ───────────────────────────────────────────────
+  // Admin-authored offers. A promo is live when it's active AND not past its
+  // validUntil date — expiry is DERIVED, never stored (same as membership).
+  useEffect(() => {
+    try {
+      const unsub = onSnapshot(collection(db, 'promos'), (snap) => {
+        const now = Date.now();
+        setPromos(
+          snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .filter((p) => p.active && (!p.validUntil || new Date(p.validUntil + 'T23:59:59').getTime() >= now))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+        );
+      }, (e) => { console.warn('Promos snapshot error:', e); });
+      return () => unsub();
+    } catch (e) { console.warn('Promos error:', e); }
   }, []);
 
   // ── Dismiss / clear announcements (Firestore-backed, syncs with web) ──────
@@ -617,6 +635,28 @@ export default function HomeScreen() {
             <Text style={styles.classesBannerBadgeText}>{classes.length}</Text>
           </View>
         </TouchableOpacity>
+
+        {/* ── PROMOS (admin-authored offers, only shown when live) ── */}
+        {promos.map(p => (
+          <View key={p.id} style={styles.promoCard}>
+            <View style={styles.promoAccent} />
+            <Text style={{ fontSize: 24 }}>🎉</Text>
+            <View style={{ flex: 1 }}>
+              <View style={styles.promoTitleRow}>
+                <Text style={styles.promoTitle}>{p.title}</Text>
+                {!!p.highlight && (
+                  <View style={styles.promoBadge}><Text style={styles.promoBadgeText}>{p.highlight}</Text></View>
+                )}
+              </View>
+              <Text style={styles.promoMsg}>{p.message}</Text>
+              {!!p.validUntil && (
+                <Text style={styles.promoValid}>
+                  Valid until {new Date(p.validUntil + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}
+                </Text>
+              )}
+            </View>
+          </View>
+        ))}
 
         {/* ── VIEW PLANS ── */}
         <TouchableOpacity style={styles.plansBtn} onPress={() => router.push('/(member)/plans')} activeOpacity={0.85}>
@@ -1182,6 +1222,16 @@ const styles = StyleSheet.create({
   classesBannerIcon:   { width: 52, height: 52, borderRadius: 14, backgroundColor: '#42a5f522', justifyContent: 'center', alignItems: 'center' },
   classesBannerTitle:  { fontSize: 18, fontWeight: '900', color: COLORS.white },
   plansBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: COLORS.card, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: COLORS.gold + '44' },
+  // Promo banner
+  promoCard:  { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: COLORS.purple + '14', borderRadius: 16, borderWidth: 1, borderColor: COLORS.purple + '55', padding: 16, paddingLeft: 20, marginBottom: 12, overflow: 'hidden', position: 'relative' },
+  promoAccent:{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: COLORS.purple },
+  promoTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  promoTitle: { fontSize: 15, fontWeight: '900', color: COLORS.white },
+  promoBadge: { backgroundColor: COLORS.purple + '2a', borderWidth: 1, borderColor: COLORS.purple + '66', borderRadius: 50, paddingHorizontal: 9, paddingVertical: 2 },
+  promoBadgeText: { fontSize: 9, fontWeight: '800', color: COLORS.purple, letterSpacing: 0.4 },
+  promoMsg:   { fontSize: 12, color: COLORS.lightGray, marginTop: 5, lineHeight: 18 },
+  promoValid: { fontSize: 10, color: COLORS.gray, marginTop: 6, fontWeight: '700' },
+
   plansBtnTitle: { fontSize: 15, fontWeight: '800', color: COLORS.white },
   plansBtnSub:   { fontSize: 11, color: COLORS.gray, marginTop: 2 },
   classesBannerSub:    { fontSize: 12, color: COLORS.gray, marginTop: 2, flexShrink: 1 },
