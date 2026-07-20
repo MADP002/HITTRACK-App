@@ -15,14 +15,17 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
-const LEVEL_COLOR  = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
+let LEVEL_COLOR = mk__LEVEL_COLOR();
+function mk__LEVEL_COLOR() { return { Beginner: COLORS.orange, Intermediate: COLORS.gold, Advanced: COLORS.green }; }
 const LEVEL_ICON   = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const LEVEL_BONUS  = { Beginner: 0, Intermediate: 150, Advanced: 350 };
-const RANK_COLORS  = ['#F5C842', '#c8d6e5', '#cd7f32'];
+let RANK_COLORS = mk__RANK_COLORS();
+function mk__RANK_COLORS() { return [COLORS.gold, '#c8d6e5', '#cd7f32']; }
 const MEDALS       = { 1: '🥇', 2: '🥈', 3: '🥉' };
 const DIVISIONS    = ['Beginner', 'Intermediate', 'Advanced'];
 const GOAL_FILTERS = ['All Goals', 'Learn Boxing', 'Lose Weight', 'Build Strength', 'Compete'];
-const GOAL_COLORS  = ['#F5C842', '#42a5f5', '#E63946', '#4ade80', '#c084fc'];
+let GOAL_COLORS = mk__GOAL_COLORS();
+function mk__GOAL_COLORS() { return [COLORS.gold, COLORS.blue, COLORS.red, COLORS.green, COLORS.purple]; }
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
 const calcScore = (u) =>
@@ -647,7 +650,7 @@ const mk__styles = () => StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: COLORS.bg,
     borderLeftWidth: 3, borderLeftColor: 'transparent',
   },
-  rankRowMe: { backgroundColor: '#1A1500' },
+  rankRowMe: { backgroundColor: COLORS.cardAlt },
   rankNumBox:  { width: 44, alignItems: 'center' },
   rankNum:     { fontWeight: '800' },
   rankAvatar: {
@@ -702,3 +705,6 @@ const mk__styles = () => StyleSheet.create({
 });
 let styles = mk__styles();
 registerThemedStyles(() => { styles = mk__styles(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLOR = mk__LEVEL_COLOR(); RANK_COLORS = mk__RANK_COLORS(); GOAL_COLORS = mk__GOAL_COLORS(); });

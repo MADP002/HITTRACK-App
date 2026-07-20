@@ -528,8 +528,8 @@ export default function TrainingCompleteScreen() {
           <TouchableOpacity
             style={{ flexDirection:'row', alignItems:'center', justifyContent:'center', gap:8, backgroundColor:C.card, borderWidth:1, borderColor:C.cardAlt, borderRadius:14, paddingVertical:14, marginBottom:10 }}
             onPress={() => router.push('/(member)/training-report')} activeOpacity={0.85}>
-            <Ionicons name="bar-chart-outline" size={18} color="#F5C842" />
-            <Text style={{ fontSize:14, fontWeight:'800', color:'#F5C842' }}>View Training Report</Text>
+            <Ionicons name="bar-chart-outline" size={18} color={C.gold} />
+            <Text style={{ fontSize:14, fontWeight:'800', color:C.gold }}>View Training Report</Text>
           </TouchableOpacity>
 
           {/* ── PROCEED BUTTON ── */}

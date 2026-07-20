@@ -15,7 +15,8 @@ import {
 
 import { C, registerThemedStyles } from '../lib/theme';
 
-const ROLE_COLOR = { admin: '#c084fc', coach: '#42a5f5', member: '#F5C842' };
+let ROLE_COLOR = mk__ROLE_COLOR();
+function mk__ROLE_COLOR() { return { admin: C.purple, coach: C.blue, member: C.gold }; }
 const ROLE_ICON  = { admin: '👑',      coach: '🥊',       member: '🥋'     };
 const ROLE_LABEL = { admin: 'Admin',   coach: 'Coach',    member: 'Member' };
 
@@ -482,7 +483,7 @@ export default function InboxScreen({ embedded = false }) {
                 maxLength={1000}
               />
               <TouchableOpacity
-                style={[s.sendBtn, { backgroundColor: '#6366f1' }, (!forumText.trim() || sendingForum) && { opacity: 0.35 }]}
+                style={[s.sendBtn, { backgroundColor: C.purple }, (!forumText.trim() || sendingForum) && { opacity: 0.35 }]}
                 onPress={sendForumMessage}
                 disabled={!forumText.trim() || sendingForum}
               >
@@ -787,7 +788,7 @@ const mk__s = () => StyleSheet.create({
   msgRow:   { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   msgAvatar:{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, justifyContent: 'center', alignItems: 'center' },
   bubble:   { borderRadius: 18, padding: 12, borderWidth: 1 },
-  bubbleMe: { backgroundColor: '#1A1800', borderColor: C.gold + '44', borderBottomRightRadius: 4 },
+  bubbleMe: { backgroundColor: C.cardAlt, borderColor: C.gold + '44', borderBottomRightRadius: 4 },
   bubbleThem:{ backgroundColor: C.card, borderColor: C.border, borderBottomLeftRadius: 4 },
   bubbleText:{ fontSize: 14, color: C.white, lineHeight: 20 },
   msgMeta:  { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
@@ -814,33 +815,33 @@ const mk__s = () => StyleSheet.create({
   forumCard: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginHorizontal: 16, marginBottom: 4,
-    backgroundColor: '#0D0D1F', borderRadius: 18,
+    backgroundColor: C.cardAlt, borderRadius: 18,
     borderWidth: 1.5, borderColor: '#6366f155',
     padding: 16, overflow: 'hidden',
   },
-  forumCardAccent:    { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: '#6366f1', borderRadius: 2 },
+  forumCardAccent:    { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: C.purple, borderRadius: 2 },
   forumCardLeft:      { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   forumCardIconWrap:  { width: 46, height: 46, borderRadius: 23, backgroundColor: '#6366f122', borderWidth: 1.5, borderColor: '#6366f155', justifyContent: 'center', alignItems: 'center' },
   forumCardTitleRow:  { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   forumCardTitle:     { fontSize: 16, fontWeight: '900', color: '#ffffff' },
   forumCardAllBadge:  { backgroundColor: '#6366f122', borderRadius: 50, borderWidth: 1, borderColor: '#6366f155', paddingHorizontal: 8, paddingVertical: 2 },
-  forumCardAllBadgeText: { fontSize: 9, fontWeight: '700', color: '#a5b4fc' },
-  forumCardPreview:   { fontSize: 12, color: '#888888' },
-  forumUnreadBadge:   { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 5 },
+  forumCardAllBadgeText: { fontSize: 9, fontWeight: '700', color: C.purple },
+  forumCardPreview:   { fontSize: 12, color: C.gray },
+  forumUnreadBadge:   { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.purple, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 5 },
   forumUnreadBadgeText: { fontSize: 10, fontWeight: '800', color: '#fff' },
   
   // Forum divider
   forumDivider:  { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginBottom: 4, marginTop: 8 },
   dividerLine2:  { flex: 1, height: 1, backgroundColor: C.cardAlt },
-  dividerLabel2: { fontSize: 9, color: '#555', fontWeight: '700', letterSpacing: 0.8 },
+  dividerLabel2: { fontSize: 9, color: C.gray, fontWeight: '700', letterSpacing: 0.8 },
   
   // Forum thread header
   forumHeader:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.cardAlt },
   forumHeaderInfo:  { flex: 1 },
   forumHeaderTitle: { fontSize: 16, fontWeight: '900', color: '#ffffff' },
-  forumHeaderSub:   { fontSize: 10, color: '#888888', marginTop: 1 },
+  forumHeaderSub:   { fontSize: 10, color: C.gray, marginTop: 1 },
   forumHeaderBadge: { backgroundColor: '#6366f122', borderRadius: 50, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: '#6366f155' },
-  forumHeaderBadgeText: { fontSize: 11, fontWeight: '700', color: '#a5b4fc' },
+  forumHeaderBadgeText: { fontSize: 11, fontWeight: '700', color: C.purple },
   
   // Forum sender row
   forumSenderRow:   { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 24, marginTop: 8, marginBottom: 2 },
@@ -857,3 +858,6 @@ const mk__s = () => StyleSheet.create({
   },});
 let s = mk__s();
 registerThemedStyles(() => { s = mk__s(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { ROLE_COLOR = mk__ROLE_COLOR(); });

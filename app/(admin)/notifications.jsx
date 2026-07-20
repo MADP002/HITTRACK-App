@@ -645,7 +645,7 @@ const mk__s = () => StyleSheet.create({
   audiencePillText: { fontSize: 8, fontWeight: '800' },
   editedTag: { fontSize: 8, color: C.gray, fontStyle: 'italic' },
   announcementMsg:  { fontSize: 13, color: C.gray, lineHeight: 20, marginBottom: 6 },
-  announcementFrom: { fontSize: 10, color: '#555' },
+  announcementFrom: { fontSize: 10, color: C.gray },
   announcementActions: { gap: 6 },
   editBtn: { backgroundColor: C.gold + '18', borderRadius: 8, borderWidth: 1, borderColor: C.gold + '33', padding: 8 },
   deleteAnnouncementBtn: { backgroundColor: C.red + '18', borderRadius: 8, borderWidth: 1, borderColor: C.red + '33', padding: 8 },

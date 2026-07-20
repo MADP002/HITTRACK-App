@@ -51,10 +51,10 @@ const BADGES = [
 
 const RARITY = {
   common:    { bg:'#b0bec51A', border:'#b0bec540', text:'#b0bec5', label:'Common'    },
-  uncommon:  { bg:'#4ade801A', border:'#4ade8040', text:'#4ade80', label:'Uncommon'  },
-  rare:      { bg:'#42a5f51A', border:'#42a5f540', text:'#42a5f5', label:'Rare'      },
-  epic:      { bg:'#c084fc1A', border:'#c084fc40', text:'#c084fc', label:'Epic'      },
-  legendary: { bg:'#F5C8421F', border:'#F5C84259', text:'#F5C842', label:'Legendary' },
+  uncommon:  { bg:'#4ade801A', border:'#4ade8040', text:COLORS.green, label:'Uncommon'  },
+  rare:      { bg:'#42a5f51A', border:'#42a5f540', text:COLORS.blue, label:'Rare'      },
+  epic:      { bg:'#c084fc1A', border:'#c084fc40', text:COLORS.purple, label:'Epic'      },
+  legendary: { bg:'#F5C8421F', border:'#F5C84259', text:COLORS.gold, label:'Legendary' },
 };
 
 const CATEGORIES = ['All', 'Milestones', 'Streaks', 'Levels', 'Consistency', 'Rankings'];
@@ -124,7 +124,7 @@ function BadgeCard({ badge, unlocked, progress }) {
       </Text>
 
       {/* Description */}
-      <Text style={[styles.badgeDesc, { color: unlocked ? '#aaa' : COLORS.border }]}>
+      <Text style={[styles.badgeDesc, { color: unlocked ? COLORS.lightGray : COLORS.border }]}>
         {badge.desc}
       </Text>
 
@@ -401,7 +401,7 @@ const mk__styles = () => StyleSheet.create({
     backgroundColor: COLORS.card,
   },
   catBtnActive: {
-    backgroundColor: '#2A1F00',
+    backgroundColor: COLORS.cardAlt,
     borderColor: COLORS.gold + '66',
   },
   catBtnText:       { fontSize: 12, fontWeight: '700', color: COLORS.gray },
@@ -419,7 +419,7 @@ const mk__styles = () => StyleSheet.create({
     alignItems: 'center',
   },
   showBtnActive: {
-    backgroundColor: '#0d2b1e',
+    backgroundColor: COLORS.cardAlt,
     borderColor: COLORS.green + '40',
   },
   showBtnText:       { fontSize: 11, fontWeight: '700', color: COLORS.gray },

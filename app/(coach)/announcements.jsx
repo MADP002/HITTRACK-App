@@ -391,7 +391,7 @@ const mk__s = () => StyleSheet.create({
   hiddenAccent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: C.border },
   hiddenIconBox: { width: 40, height: 40, borderRadius: 10, backgroundColor: C.cardAlt, justifyContent: 'center', alignItems: 'center' },
   hiddenTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: C.gray },
-  hiddenMsg:   { fontSize: 12, color: '#555', lineHeight: 18, marginBottom: 4 },
+  hiddenMsg:   { fontSize: 12, color: C.gray, lineHeight: 18, marginBottom: 4 },
   hiddenFrom:  { fontSize: 10, color: C.gray },
   hiddenBadge: { backgroundColor: C.cardAlt, borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: C.gray },
   hiddenBadgeText: { fontSize: 8, fontWeight: '800', color: C.gray },
@@ -411,7 +411,7 @@ const mk__s = () => StyleSheet.create({
   yoursBadge:        { backgroundColor: C.green + '22', borderRadius: 50, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: C.green + '44' },
   yoursBadgeText:    { fontSize: 8, fontWeight: '800', color: C.green },
   announcementMsg:   { fontSize: 13, color: C.gray, lineHeight: 20, marginBottom: 6 },
-  announcementFrom:  { fontSize: 10, color: '#555' },
+  announcementFrom:  { fontSize: 10, color: C.gray },
   dismissBtn:        { padding: 4 },
 
   // Activity

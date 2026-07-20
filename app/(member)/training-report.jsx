@@ -112,7 +112,7 @@ export default function TrainingReportScreen() {
                   <Text style={{ fontSize: 22, opacity: missing ? 0.4 : 1 }}>{m.icon}</Text>
                   <View style={{ flex: 1 }}>
                     <View style={s.metricTop}>
-                      <Text style={[s.metricLabel, { color: missing ? '#555' : '#aaa' }]}>{m.label}</Text>
+                      <Text style={[s.metricLabel, { color: missing ? C.gray : C.lightGray }]}>{m.label}</Text>
                       {missing ? (
                         <Text style={s.metricMissing}>—</Text>
                       ) : (
@@ -192,15 +192,15 @@ const mk__s = () => StyleSheet.create({
   metricUnit:   { fontSize: 10, color: C.gray, fontWeight: '600' },
   metricMissing:{ fontSize: 18, fontWeight: '900', color: C.gray },
   barBg:        { height: 6, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 50, overflow: 'hidden' },
-  comingSoon:   { fontSize: 9, color: '#555', marginTop: 5, fontStyle: 'italic' },
+  comingSoon:   { fontSize: 9, color: C.gray, marginTop: 5, fontStyle: 'italic' },
 
   sectionLabel: { fontSize: 10, fontWeight: '700', color: C.gray, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10 },
   sessRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.inputBg, borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 10 },
   sessIcon:     { width: 32, height: 32, borderRadius: 8, backgroundColor: C.purple + '22', justifyContent: 'center', alignItems: 'center' },
-  sessDate:     { fontSize: 11, fontWeight: '700', color: '#bbb' },
+  sessDate:     { fontSize: 11, fontWeight: '700', color: C.lightGray },
   sessMeta:     { fontSize: 9, color: C.gray, marginTop: 1 },
   sessAcc:      { fontSize: 16, fontWeight: '900' },
-  sessAccLabel: { fontSize: 8, color: '#555', fontWeight: '700' },
+  sessAccLabel: { fontSize: 8, color: C.gray, fontWeight: '700' },
 });
 let s = mk__s();
 registerThemedStyles(() => { s = mk__s(); });

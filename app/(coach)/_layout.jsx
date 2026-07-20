@@ -6,8 +6,6 @@ import { db, auth } from '../../firebase';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { C } from '../../lib/theme';
 
-const BLUE = '#42a5f5';
-
 export default function CoachLayout() {
   const insets = useSafeAreaInsets();
   const [unviewed, setUnviewed] = useState(0);
@@ -33,14 +31,14 @@ export default function CoachLayout() {
           paddingBottom: 12 + insets.bottom,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: BLUE,
+        tabBarActiveTintColor: C.blue,
         tabBarInactiveTintColor: C.gray,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
       }}
     >
       <Tabs.Screen name="home"        options={{ title: 'Home',     tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'home'         : 'home-outline'}         size={22} color={color} /> }} />
       <Tabs.Screen name="clients"     options={{ title: 'Clients',  tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'people'       : 'people-outline'}       size={22} color={color} /> }} />
-      <Tabs.Screen name="reports"     options={{ title: 'Reports',  tabBarBadge: unviewed > 0 ? unviewed : undefined, tabBarBadgeStyle: { backgroundColor: BLUE, fontSize: 10, minWidth: 16, height: 16 }, tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'document-text' : 'document-text-outline'} size={22} color={color} /> }} />
+      <Tabs.Screen name="reports"     options={{ title: 'Reports',  tabBarBadge: unviewed > 0 ? unviewed : undefined, tabBarBadgeStyle: { backgroundColor: C.blue, fontSize: 10, minWidth: 16, height: 16 }, tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'document-text' : 'document-text-outline'} size={22} color={color} /> }} />
       <Tabs.Screen name="memberships" options={{ title: 'Subs',     tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'card'         : 'card-outline'}         size={22} color={color} /> }} />
       <Tabs.Screen name="classes"     options={{ title: 'Classes',  tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'calendar'     : 'calendar-outline'}     size={22} color={color} /> }} />
       <Tabs.Screen name="forum"       options={{ title: 'Inbox',    tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'chatbubbles'  : 'chatbubbles-outline'}  size={22} color={color} /> }} />

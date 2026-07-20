@@ -13,7 +13,7 @@ const COACHES = [
   {
     name: 'Coach Rafael Labordo', role: 'Head Coach · 16 Years Experience',
     initial: 'RL', specialty: 'Boxing · Muay Thai',
-    color: '#e84a2f',
+    color: C.red,
     achievement: '2x Awardee of Makati Government Professional Instructor',
     // Place Coach Rafael's certification photo in assets/coaches/rafael-cert.jpg
     // then replace the require() path below to match.
@@ -22,7 +22,7 @@ const COACHES = [
   {
     name: 'Coach Michael Labordo', role: 'Assistant Coach · 8 Years Experience',
     initial: 'ML', specialty: 'Boxing · Conditioning',
-    color: '#f5c842',
+    color: C.gold,
     achievement: '3x URCC Winner',
     // Place Coach Michael's certification photo in assets/coaches/michael-cert.jpg
     // then replace the require() path below to match.

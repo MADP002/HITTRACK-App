@@ -23,7 +23,8 @@ import {
 
 import { C, registerThemedStyles } from '../../lib/theme';
 import { EXTEND_PLANS } from '../../lib/plans';
-const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
+let LEVEL_COLORS = mk__LEVEL_COLORS();
+function mk__LEVEL_COLORS() { return { Beginner: C.orange, Intermediate: C.gold, Advanced: C.green }; }
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
@@ -1394,7 +1395,10 @@ const mk__s = () => StyleSheet.create({
   previewText: { fontSize: 13, color: C.lightGray, marginTop: 12 },
   cashNote: { fontSize: 10, color: C.gray, lineHeight: 16, marginTop: 8 },
   extendConfirm: { backgroundColor: C.green, borderRadius: 14, height: 50, justifyContent: 'center', alignItems: 'center', marginTop: 16 },
-  extendConfirmText: { fontSize: 14, fontWeight: '900', color: '#04210f' },
+  extendConfirmText: { fontSize: 14, fontWeight: '900', color: C.cardAlt },
 });
 let s = mk__s();
 registerThemedStyles(() => { s = mk__s(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLORS = mk__LEVEL_COLORS(); });

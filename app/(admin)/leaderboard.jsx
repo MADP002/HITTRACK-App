@@ -10,10 +10,12 @@ import { db } from '../../firebase';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 
 import { C, registerThemedStyles } from '../../lib/theme';
-const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
+let LEVEL_COLORS = mk__LEVEL_COLORS();
+function mk__LEVEL_COLORS() { return { Beginner: C.orange, Intermediate: C.gold, Advanced: C.green }; }
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const LEVEL_BONUS  = { Beginner: 0, Intermediate: 150, Advanced: 350 };
-const PODIUM_COLORS = ['#F5C842', '#C0C0C0', '#CD7F32'];
+let PODIUM_COLORS = mk__PODIUM_COLORS();
+function mk__PODIUM_COLORS() { return [C.gold, '#C0C0C0', '#CD7F32']; }
 const MEDALS        = ['🥇', '🥈', '🥉'];
 const LEVELS        = ['All Levels', 'Beginner', 'Intermediate', 'Advanced'];
 const GOALS         = ['All Goals', 'Learn Boxing', 'Lose Weight', 'Build Strength', 'Compete'];
@@ -276,3 +278,6 @@ const mk__s = () => StyleSheet.create({
 });
 let s = mk__s();
 registerThemedStyles(() => { s = mk__s(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLORS = mk__LEVEL_COLORS(); PODIUM_COLORS = mk__PODIUM_COLORS(); });

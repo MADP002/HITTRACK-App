@@ -19,7 +19,7 @@ const mk__styles = () => StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 8 },
   emoji:  { fontSize: 48 },
   text:   { fontSize: 24, fontWeight: '900', color: '#FFFFFF' },
-  sub:    { fontSize: 14, color: '#888888' },
+  sub:    { fontSize: 14, color: C.gray },
 });
 let styles = mk__styles();
 registerThemedStyles(() => { styles = mk__styles(); });

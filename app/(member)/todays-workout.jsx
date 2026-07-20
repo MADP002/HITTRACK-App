@@ -286,7 +286,7 @@ export default function TodaysWorkoutScreen() {
                   activeOpacity={locked && !checked ? 1 : 0.7}
                 >
                   <View style={[s.checkbox, checked && { backgroundColor: C.green, borderColor: C.green }]}>
-                    {checked && <Ionicons name="checkmark" size={15} color="#062" />}
+                    {checked && <Ionicons name="checkmark" size={15} color={C.white} />}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[s.exName, checked && { color: C.green, textDecorationLine: 'line-through' }]} numberOfLines={1}>

@@ -14,9 +14,11 @@ import { isClassActive } from '../../lib/classLifecycle';
 import { ACTIVITY_TYPES } from '../../lib/activityLog';
 
 import { C, registerThemedStyles } from '../../lib/theme';
-const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
+let LEVEL_COLORS = mk__LEVEL_COLORS();
+function mk__LEVEL_COLORS() { return { Beginner: C.orange, Intermediate: C.gold, Advanced: C.green }; }
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
-const GOAL_COLORS  = { 'Learn Boxing': '#F5C842', 'Lose Weight': '#42a5f5', 'Build Strength': '#4ade80', 'Compete': '#c084fc' };
+let GOAL_COLORS = mk__GOAL_COLORS();
+function mk__GOAL_COLORS() { return { 'Learn Boxing': C.gold, 'Lose Weight': C.blue, 'Build Strength': C.green, 'Compete': C.purple }; }
 const GOAL_ICONS   = { 'Learn Boxing': '🥊', 'Lose Weight': '⚡', 'Build Strength': '💪', 'Compete': '🏆' };
 
 function formatRelTime(date) {
@@ -180,7 +182,7 @@ export default function AdminOverviewScreen() {
           <TouchableOpacity
             style={{
               flexDirection: 'row', alignItems: 'center', gap: 12,
-              backgroundColor: '#1A1200', borderRadius: 16,
+              backgroundColor: C.cardAlt, borderRadius: 16,
               borderWidth: 1.5, borderColor: '#F5C84266',
               padding: 16,
             }}
@@ -191,10 +193,10 @@ export default function AdminOverviewScreen() {
               <Text style={{ fontSize: 22 }}>⏳</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 14, fontWeight: '800', color: '#F5C842', marginBottom: 2 }}>
+              <Text style={{ fontSize: 14, fontWeight: '800', color: C.gold, marginBottom: 2 }}>
                 {pendingCoaches} Coach Application{pendingCoaches !== 1 ? 's' : ''} Waiting
               </Text>
-              <Text style={{ fontSize: 12, color: '#888888' }}>Tap to review in Users → Coaches</Text>
+              <Text style={{ fontSize: 12, color: C.gray }}>Tap to review in Users → Coaches</Text>
             </View>
             <Text style={{ fontSize: 20 }}>→</Text>
           </TouchableOpacity>
@@ -335,3 +337,6 @@ const mk__s = () => StyleSheet.create({
 });
 let s = mk__s();
 registerThemedStyles(() => { s = mk__s(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLORS = mk__LEVEL_COLORS(); GOAL_COLORS = mk__GOAL_COLORS(); });

@@ -13,7 +13,8 @@ import { isClassActive } from '../../lib/classLifecycle';
 
 import { C, registerThemedStyles } from '../../lib/theme';
 
-const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
+let LEVEL_COLORS = mk__LEVEL_COLORS();
+function mk__LEVEL_COLORS() { return { Beginner: C.orange, Intermediate: C.gold, Advanced: C.green }; }
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 
 export default function CoachHomeScreen() {
@@ -338,3 +339,6 @@ const mk__s = () => StyleSheet.create({
 });
 let s = mk__s();
 registerThemedStyles(() => { s = mk__s(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLORS = mk__LEVEL_COLORS(); });

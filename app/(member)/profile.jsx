@@ -15,8 +15,8 @@ import { auth, db } from '../../firebase';
 import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
 const LEVEL_COLORS = {
-  Beginner: '#fb923c', Intermediate: '#F5C842',
-  Advanced: '#4ade80', Expert: '#42a5f5', Elite: '#c084fc',
+  Beginner: COLORS.orange, Intermediate: COLORS.gold,
+  Advanced: COLORS.green, Expert: COLORS.blue, Elite: COLORS.purple,
 };
 const LEVEL_ICONS = {
   Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥', Expert: '💎', Elite: '👑',
@@ -38,7 +38,7 @@ const bmiLabel = (b) => {
 };
 const bmiColor = (b) => {
   if (!b) return COLORS.gray;
-  return b < 18.5 ? '#42a5f5' : b < 25 ? COLORS.green : b < 30 ? COLORS.gold : COLORS.red;
+  return b < 18.5 ? COLORS.blue : b < 25 ? COLORS.green : b < 30 ? COLORS.gold : COLORS.red;
 };
 
 // ── SCORE BAR ─────────────────────────────────────────────────────────────────
@@ -358,22 +358,22 @@ export default function ProfileScreen() {
             {/* Quick Tags */}
             <View style={styles.tagsWrap}>
               {userData?.goal && (
-                <View style={[styles.tag, { backgroundColor: '#0d1f3c', borderColor: '#1e3a5f' }]}>
-                  <Text style={[styles.tagText, { color: '#42a5f5' }]}>🎯 {userData.goal}</Text>
+                <View style={[styles.tag, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.cardAlt }]}>
+                  <Text style={[styles.tagText, { color: COLORS.blue }]}>🎯 {userData.goal}</Text>
                 </View>
               )}
               {userData?.daysPerWeek && (
-                <View style={[styles.tag, { backgroundColor: '#0d2b1e', borderColor: '#1a4a32' }]}>
+                <View style={[styles.tag, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.cardAlt }]}>
                   <Text style={[styles.tagText, { color: COLORS.green }]}>📅 {userData.daysPerWeek}x/week</Text>
                 </View>
               )}
               {userData?.age && (
-                <View style={[styles.tag, { backgroundColor: '#1e1030', borderColor: '#3a1f5c' }]}>
-                  <Text style={[styles.tagText, { color: '#c084fc' }]}>🎂 {userData.age} yrs</Text>
+                <View style={[styles.tag, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.cardAlt }]}>
+                  <Text style={[styles.tagText, { color: COLORS.purple }]}>🎂 {userData.age} yrs</Text>
                 </View>
               )}
               {(userData?.injuries?.length > 0 && userData.injuries[0]) && (
-                <View style={[styles.tag, { backgroundColor: '#2a2000', borderColor: '#443300' }]}>
+                <View style={[styles.tag, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.cardAlt }]}>
                   <Text style={[styles.tagText, { color: COLORS.gold }]}>
                     ⚠️ {Array.isArray(userData.injuries) ? userData.injuries[0] : userData.injuries}
                   </Text>
@@ -410,7 +410,7 @@ export default function ProfileScreen() {
               <View style={styles.bmiRight}>
                 {/* Color scale bar */}
                 <View style={styles.bmiScaleBar}>
-                  <View style={[styles.bmiScaleSegment, { backgroundColor: '#42a5f5' }]} />
+                  <View style={[styles.bmiScaleSegment, { backgroundColor: COLORS.blue }]} />
                   <View style={[styles.bmiScaleSegment, { backgroundColor: COLORS.green }]} />
                   <View style={[styles.bmiScaleSegment, { backgroundColor: COLORS.gold }]} />
                   <View style={[styles.bmiScaleSegment, { backgroundColor: COLORS.red }]} />
@@ -444,9 +444,9 @@ export default function ProfileScreen() {
           {/* Stats Grid — always shows current saved values */}
           <View style={styles.metricsGrid}>
             {[
-              { icon: '📏', label: 'Height', val: userData?.height ? `${userData.height} cm` : '—', color: '#42a5f5' },
-              { icon: '⚖️', label: 'Weight', val: userData?.weight ? `${userData.weight} kg` : '—', color: '#c084fc' },
-              { icon: '🎂', label: 'Age',    val: userData?.age    ? `${userData.age} yrs`   : '—', color: '#fb923c' },
+              { icon: '📏', label: 'Height', val: userData?.height ? `${userData.height} cm` : '—', color: COLORS.blue },
+              { icon: '⚖️', label: 'Weight', val: userData?.weight ? `${userData.weight} kg` : '—', color: COLORS.purple },
+              { icon: '🎂', label: 'Age',    val: userData?.age    ? `${userData.age} yrs`   : '—', color: COLORS.orange },
               { icon: '🥊', label: 'Stance', val: userData?.stance || '—',                          color: COLORS.gold },
             ].map((m, i) => (
               <View key={i} style={[styles.metricBox, { borderColor: m.color + '22' }]}>
@@ -852,7 +852,7 @@ const mk__styles = () => StyleSheet.create({
     height: 52, borderRadius: 14,
   },
   editBtn:      { backgroundColor: COLORS.border },
-  saveBtn:      { backgroundColor: '#16a34a' },
+  saveBtn:      { backgroundColor: COLORS.green },
   logoutBtn:    { backgroundColor: COLORS.red },
   bottomBtnText:{ color: COLORS.white, fontSize: 14, fontWeight: '800', letterSpacing: 0.5 },
 

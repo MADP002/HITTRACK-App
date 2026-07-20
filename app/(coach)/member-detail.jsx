@@ -19,7 +19,8 @@ import { logActivity } from '../../lib/activityLog';
 const { width: SW } = Dimensions.get('window');
 
 import { C as COLORS, registerThemedStyles } from '../../lib/theme';
-const LEVEL_COLORS = { Beginner:'#fb923c', Intermediate:'#F5C842', Advanced:'#4ade80' };
+let LEVEL_COLORS = mk__LEVEL_COLORS();
+function mk__LEVEL_COLORS() { return { Beginner:COLORS.orange, Intermediate:COLORS.gold, Advanced:COLORS.green }; }
 const LEVEL_ICONS  = { Beginner:'🥊', Intermediate:'⚡', Advanced:'🔥' };
 const LEVELS       = ['Beginner', 'Intermediate', 'Advanced'];
 
@@ -427,11 +428,11 @@ export default function MemberDetailScreen() {
                 <View style={[styles.chip, { backgroundColor: lc + '22', borderColor: lc + '44' }]}>
                   <Text style={[styles.chipText, { color: lc }]}>{li} {member.experience || 'Beginner'}</Text>
                 </View>
-                <View style={[styles.chip, { backgroundColor: '#2A1215', borderColor: COLORS.red + '44' }]}>
+                <View style={[styles.chip, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.red + '44' }]}>
                   <Text style={[styles.chipText, { color: COLORS.red }]}>🔥 {member.streak || 0}d streak</Text>
                 </View>
                 {member.goal && (
-                  <View style={[styles.chip, { backgroundColor: '#111100', borderColor: COLORS.gold + '33' }]}>
+                  <View style={[styles.chip, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.gold + '33' }]}>
                     <Text style={[styles.chipText, { color: COLORS.gold }]}>🎯 {member.goal}</Text>
                   </View>
                 )}
@@ -1047,3 +1048,6 @@ const mk__reportStyles = () => StyleSheet.create({
 });
 let reportStyles = mk__reportStyles();
 registerThemedStyles(() => { reportStyles = mk__reportStyles(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLORS = mk__LEVEL_COLORS(); });

@@ -18,7 +18,7 @@ export default function MemberLayout() {
           paddingBottom: 12 + insets.bottom,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: '#E63946',
+        tabBarActiveTintColor: C.red,
         tabBarInactiveTintColor: C.gray,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
       }}
@@ -97,8 +97,8 @@ const mk__st = () => StyleSheet.create({
     shadowOpacity: 0.3, shadowRadius: 6, elevation: 6,
   },
   homeBtnActive: {
-    backgroundColor: '#E63946',
-    shadowColor: '#E63946', shadowOpacity: 0.5,
+    backgroundColor: C.red,
+    shadowColor: C.red, shadowOpacity: 0.5,
   },
 });
 let st = mk__st();

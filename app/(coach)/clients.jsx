@@ -11,7 +11,8 @@ import { auth, db } from '../../firebase';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 
 import { C as COLORS, registerThemedStyles } from '../../lib/theme';
-const LEVEL_COLORS = { Beginner:'#fb923c', Intermediate:'#F5C842', Advanced:'#4ade80' };
+let LEVEL_COLORS = mk__LEVEL_COLORS();
+function mk__LEVEL_COLORS() { return { Beginner:COLORS.orange, Intermediate:COLORS.gold, Advanced:COLORS.green }; }
 const LEVEL_ICONS  = { Beginner:'🥊', Intermediate:'⚡', Advanced:'🔥' };
 
 export default function ClientsScreen() {
@@ -147,13 +148,13 @@ export default function ClientsScreen() {
                       <Text style={[styles.tagText, { color: lc }]}>{m.experience || 'Beginner'}</Text>
                     </View>
                     {m.goal && (
-                      <View style={[styles.tag, { backgroundColor: '#111100', borderColor: '#222200' }]}>
+                      <View style={[styles.tag, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.cardAlt }]}>
                         <Text style={[styles.tagText, { color: COLORS.gold }]} numberOfLines={1}>🎯 {m.goal}</Text>
                       </View>
                     )}
                     {/* Medical condition indicator — only shown if member reported an injury */}
                     {m.injuries && m.injuries.length > 0 && (
-                      <View style={[styles.tag, { backgroundColor: '#1A0505', borderColor: COLORS.red + '55' }]}>
+                      <View style={[styles.tag, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.red + '55' }]}>
                         <Text style={[styles.tagText, { color: COLORS.red }]}>⚠️ Medical</Text>
                       </View>
                     )}
@@ -255,3 +256,6 @@ const mk__styles = () => StyleSheet.create({
   },});
 let styles = mk__styles();
 registerThemedStyles(() => { styles = mk__styles(); });
+// Palette-derived constants: rebuilt on theme change (a plain module-scope
+// object would freeze the dark-theme values at import).
+registerThemedStyles(() => { LEVEL_COLORS = mk__LEVEL_COLORS(); });

@@ -704,7 +704,7 @@ export default function HomeScreen() {
 
         {/* ── TODAY'S WORKOUT BUTTON ── */}
         <TouchableOpacity
-          style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', backgroundColor:'#0e1a14', borderRadius:18, padding:18, borderWidth:1.5, borderColor:'#4ade8055' }}
+          style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', backgroundColor:COLORS.cardAlt, borderRadius:18, padding:18, borderWidth:1.5, borderColor:'#4ade8055' }}
           onPress={() => router.push('/(member)/todays-workout')}
           activeOpacity={0.85}
         >
@@ -714,11 +714,11 @@ export default function HomeScreen() {
             </View>
             <View style={{ flex:1 }}>
               <Text style={{ fontSize:18, fontWeight:'900', color:'#fff' }}>Today's Workout</Text>
-              <Text style={{ fontSize:12, color:'#888', marginTop:2 }}>Your program + Adaptive Coach</Text>
+              <Text style={{ fontSize:12, color:COLORS.gray, marginTop:2 }}>Your program + Adaptive Coach</Text>
             </View>
           </View>
           <View style={{ width:36, height:36, borderRadius:18, backgroundColor:'#4ade8022', justifyContent:'center', alignItems:'center' }}>
-            <Text style={{ fontSize:18, color:'#4ade80', fontWeight:'900' }}>→</Text>
+            <Text style={{ fontSize:18, color:COLORS.green, fontWeight:'900' }}>→</Text>
           </View>
         </TouchableOpacity>
 
@@ -911,7 +911,7 @@ export default function HomeScreen() {
                 const isFull      = (cls.enrolled || 0) >= cls.spots;
                 const isEnrolling = enrollingId === cls.id;
                 const spotsLeft   = cls.spots - (cls.enrolled || 0);
-                const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
+                const LEVEL_COLORS = { Beginner: COLORS.orange, Intermediate: COLORS.gold, Advanced: COLORS.green };
                 const lc = LEVEL_COLORS[cls.level] || COLORS.gold;
                 return (
                   <View key={cls.id} style={[styles.classCard, isEnrolled && { borderColor: COLORS.green + '55' }]}>
@@ -1001,7 +1001,7 @@ export default function HomeScreen() {
           const newLv = levelChangePopup.newLevel || 'Beginner';
           const ORDER = ['Beginner', 'Intermediate', 'Advanced'];
           const isPromote = ORDER.indexOf(newLv) > ORDER.indexOf(oldLv);
-          const lvColors = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#22c55e' };
+          const lvColors = { Beginner: COLORS.orange, Intermediate: COLORS.gold, Advanced: COLORS.green };
           const lvIcons  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
           const lc = lvColors[newLv] || COLORS.gold;
           return (
@@ -1097,12 +1097,12 @@ const mk__styles = () => StyleSheet.create({
   itemBorder:      { borderBottomWidth: 1, borderBottomColor: COLORS.card },
   announcementIcon: {
     width: 32, height: 32, borderRadius: 8,
-    backgroundColor: '#1E1E00',
+    backgroundColor: COLORS.cardAlt,
     justifyContent: 'center', alignItems: 'center',
   },
   itemTitle: { fontSize: 13, fontWeight: '700', color: COLORS.white, marginBottom: 3 },
   itemMsg:   { fontSize: 12, color: COLORS.gray, lineHeight: 18 },
-  itemFrom:  { fontSize: 10, color: '#555', marginTop: 4 },
+  itemFrom:  { fontSize: 10, color: COLORS.gray, marginTop: 4 },
 
   // Card
   card: {
@@ -1114,7 +1114,7 @@ const mk__styles = () => StyleSheet.create({
   welcomeRow:   { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   avatar: {
     width: 50, height: 50, borderRadius: 25,
-    backgroundColor: '#2A1215', borderWidth: 2, borderColor: COLORS.red,
+    backgroundColor: COLORS.cardAlt, borderWidth: 2, borderColor: COLORS.red,
     justifyContent: 'center', alignItems: 'center',
   },
   avatarText:   { fontSize: 20, fontWeight: '900', color: COLORS.red },
@@ -1129,8 +1129,8 @@ const mk__styles = () => StyleSheet.create({
   // Tags
   tagsRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   tag: {
-    flex: 1, backgroundColor: '#111100', borderRadius: 10,
-    padding: 10, borderWidth: 1, borderColor: '#222200',
+    flex: 1, backgroundColor: COLORS.cardAlt, borderRadius: 10,
+    padding: 10, borderWidth: 1, borderColor: COLORS.cardAlt,
   },
   tagLabel: { fontSize: 9, color: COLORS.gray, fontWeight: '700', letterSpacing: 0.5, marginBottom: 4 },
   tagVal:   { fontSize: 11, color: COLORS.gold, fontWeight: '700' },
@@ -1196,9 +1196,9 @@ const mk__styles = () => StyleSheet.create({
     padding: 20, borderWidth: 1, borderColor: COLORS.border, minHeight: 140,
   },
   tipCategoryBadge: {
-    backgroundColor: '#111100', borderRadius: 50,
+    backgroundColor: COLORS.cardAlt, borderRadius: 50,
     paddingHorizontal: 12, paddingVertical: 4,
-    borderWidth: 1, borderColor: '#222200',
+    borderWidth: 1, borderColor: COLORS.cardAlt,
   },
   tipCategoryText: { fontSize: 10, color: COLORS.gold, fontWeight: '800', letterSpacing: 1 },
   tipText: { fontSize: 14, color: COLORS.lightGray, lineHeight: 22 },
@@ -1225,16 +1225,16 @@ const mk__styles = () => StyleSheet.create({
   trainingLabSub:    { fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2, fontWeight: '600' },
   trainingLabArrow:  { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' },
 
-  announcementItemUnread: { backgroundColor: '#0A0A18' },
+  announcementItemUnread: { backgroundColor: COLORS.cardAlt },
   unreadStripe:    { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: COLORS.red, borderRadius: 2 },
   unreadDotSmall:  { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.red },
 
   // Classes banner button
   classesBannerBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#0A1628', borderRadius: 18, padding: 18,
+    backgroundColor: COLORS.cardAlt, borderRadius: 18, padding: 18,
     borderWidth: 1.5, borderColor: '#42a5f555',
-    shadowColor: '#42a5f5', shadowOffset: { width: 0, height: 4 },
+    shadowColor: COLORS.blue, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
   },
   classesBannerLeft:   { flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 },
@@ -1254,7 +1254,7 @@ const mk__styles = () => StyleSheet.create({
   plansBtnTitle: { fontSize: 15, fontWeight: '800', color: COLORS.white },
   plansBtnSub:   { fontSize: 11, color: COLORS.gray, marginTop: 2 },
   classesBannerSub:    { fontSize: 12, color: COLORS.gray, marginTop: 2, flexShrink: 1 },
-  classesBannerBadge:  { width: 36, height: 36, borderRadius: 18, backgroundColor: '#42a5f5', justifyContent: 'center', alignItems: 'center' },
+  classesBannerBadge:  { width: 36, height: 36, borderRadius: 18, backgroundColor: COLORS.blue, justifyContent: 'center', alignItems: 'center' },
   classesBannerBadgeText: { fontSize: 16, fontWeight: '900', color: '#000' },
 
   // Classes modal
@@ -1274,7 +1274,7 @@ const mk__styles = () => StyleSheet.create({
   classTag:     { borderRadius: 50, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
   classTagText: { fontSize: 9, fontWeight: '700' },
   enrollBtn:    { borderRadius: 12, height: 46, justifyContent: 'center', alignItems: 'center' },
-  enrollBtnJoin: { backgroundColor: '#42a5f5' },
+  enrollBtnJoin: { backgroundColor: COLORS.blue },
   enrollBtnLeave:{ backgroundColor: COLORS.card, borderWidth: 1, borderColor: '#4ade8055' },
   enrollBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.white },
 
@@ -1309,16 +1309,16 @@ const mk__styles = () => StyleSheet.create({
     borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(66,165,245,0.4)',
     padding: 28, alignItems: 'center', gap: 14, overflow: 'hidden',
   },
-  trialAccent: { position: 'absolute', top: 0, left: 0, right: 0, height: 5, backgroundColor: '#42a5f5' },
+  trialAccent: { position: 'absolute', top: 0, left: 0, right: 0, height: 5, backgroundColor: COLORS.blue },
   trialBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: 50,
     backgroundColor: 'rgba(66,165,245,0.12)', borderWidth: 1, borderColor: 'rgba(66,165,245,0.35)',
   },
-  trialBadgeLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 1, color: '#42a5f5' },
-  trialBadgeDays:  { fontSize: 11, fontWeight: '700', color: '#cdd5dc' },
+  trialBadgeLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 1, color: COLORS.blue },
+  trialBadgeDays:  { fontSize: 11, fontWeight: '700', color: COLORS.lightGray },
   trialBtn: {
-    width: '100%', backgroundColor: '#42a5f5', borderRadius: 50,
+    width: '100%', backgroundColor: COLORS.blue, borderRadius: 50,
     paddingVertical: 14, alignItems: 'center', marginTop: 4,
   },
   trialBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', letterSpacing: 0.5 },
@@ -1334,7 +1334,7 @@ const mk__styles = () => StyleSheet.create({
     width: 58, height: 58, borderRadius: 29, justifyContent: 'center', alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 6,
   },
-  lvlOldLabel: { fontSize: 9, color: '#666', fontWeight: '800', letterSpacing: 1 },
+  lvlOldLabel: { fontSize: 9, color: COLORS.gray, fontWeight: '800', letterSpacing: 1 },
   lvlNewCircle: {
     width: 70, height: 70, borderRadius: 35, justifyContent: 'center', alignItems: 'center',
     borderWidth: 3, marginBottom: 6,

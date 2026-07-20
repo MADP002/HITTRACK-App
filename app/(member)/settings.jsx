@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, DevSettings } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,11 +14,11 @@ export default function SettingsScreen() {
   const changeTheme = async (name) => {
     if (name === theme) return;
     setThemeState(name);
+    // setTheme -> applyTheme rebuilds every registered StyleSheet and then
+    // notifies the root layout, which remounts the navigator so the new
+    // sheets are picked up. No app reload needed — that used to rebuild the
+    // whole JS bundle and re-run auth, which is why switching took seconds.
     await setTheme(name);
-    // Reload so every screen re-styles with the new palette (StyleSheets are
-    // created once, so a reload is the clean way to fully apply a new theme).
-    try { DevSettings.reload(); }
-    catch (_) { Alert.alert('Theme saved', 'Reopen the app to fully apply the new appearance.'); }
   };
 
   const logout = () => {
@@ -53,7 +53,7 @@ export default function SettingsScreen() {
         {/* Appearance */}
         <Text style={s.sectionLabel}>APPEARANCE</Text>
         <View style={s.card}>
-          <Text style={s.cardHint}>Choose how HITTRACK looks. The app briefly reloads to apply.</Text>
+          <Text style={s.cardHint}>Choose how HITTRACK looks. Applies straight away.</Text>
           <View style={s.segRow}>
             {[{ id: 'dark', label: '🌙  Dark' }, { id: 'light', label: '☀️  Light' }].map(t => {
               const on = theme === t.id;

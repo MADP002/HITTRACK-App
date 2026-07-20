@@ -76,7 +76,7 @@ function bmiLabel(bmi) {
 }
 function bmiColor(bmi) {
   if (!bmi) return COLORS.gray;
-  return bmi < 18.5 ? '#42a5f5' : bmi < 25 ? COLORS.green : bmi < 30 ? '#f5c842' : COLORS.red;
+  return bmi < 18.5 ? COLORS.blue : bmi < 25 ? COLORS.green : bmi < 30 ? COLORS.gold : COLORS.red;
 }
 
 // ── MAIN COMPONENT ────────────────────────────────────────────────────────────
@@ -533,7 +533,7 @@ function StepGoals({ form, update, errors }) {
         const stanceMap = { Orthodox: { lead: 'Left', rear: 'Right' }, Southpaw: { lead: 'Right', rear: 'Left' } };
         const sm = stanceMap[form.stance] || stanceMap['Orthodox'];
         const first5 = PROGRAM_TEMPLATES[form.goal].sequence.slice(0, 5);
-        const TYPE_COLORS = { punch: COLORS.red, defense: '#42a5f5', strength: '#c084fc' };
+        const TYPE_COLORS = { punch: COLORS.red, defense: COLORS.blue, strength: COLORS.purple };
         return (
           <View style={styles.previewBox}>
             <Text style={styles.previewTitle}>
@@ -655,7 +655,7 @@ function DoneScreen({ form, bmi, bmiLabel, bmiColor, router }) {
           <View style={styles.statsGrid}>
             {[
               { label: 'BMI',      val: bmi,                    color: bmiColor, sub: bmiLabel },
-              { label: 'Stance',   val: form.stance === 'Orthodox' ? 'ORT'  : 'STP',   color: '#f5c842', sub: form.stance },
+              { label: 'Stance',   val: form.stance === 'Orthodox' ? 'ORT'  : 'STP',   color: COLORS.gold, sub: form.stance },
               { label: 'Level',    val: form.experience?.slice(0, 3).toUpperCase(), color: COLORS.red, sub: form.experience },
               { label: 'Days/Wk', val: `${form.daysPerWeek}x`, color: COLORS.green, sub: 'Training' },
             ].map((item, i) => (
@@ -686,7 +686,7 @@ function DoneScreen({ form, bmi, bmiLabel, bmiColor, router }) {
               <Text style={styles.previewNote}>A sample of what "Today's Workout" generates from your plan — separate from the camera Training Lab.</Text>
               {(sampleWorkout.exercises || []).map((ex, i) => (
                 <View key={`tw${i}`} style={[styles.programRow, i < sampleWorkout.exercises.length - 1 && styles.programRowBorder]}>
-                  <View style={[styles.programNum, { backgroundColor: '#0d2b1e', borderColor: COLORS.green + '55', borderWidth: 1 }]}>
+                  <View style={[styles.programNum, { backgroundColor: COLORS.cardAlt, borderColor: COLORS.green + '55', borderWidth: 1 }]}>
                     <Ionicons name="barbell-outline" size={13} color={COLORS.green} />
                   </View>
                   <Text style={styles.programEx}>{exerciseName(ex)}</Text>
@@ -759,7 +759,7 @@ const mk__styles = () => StyleSheet.create({
     borderWidth: 2, borderColor: COLORS.border,
     justifyContent: 'center', alignItems: 'center',
   },
-  stepDotActive: { borderColor: COLORS.red, backgroundColor: '#2A1215' },
+  stepDotActive: { borderColor: COLORS.red, backgroundColor: COLORS.cardAlt },
   stepDotDone:   { borderColor: COLORS.green, backgroundColor: COLORS.green },
   stepLabel: { fontSize: 9, color: COLORS.gray, fontWeight: '700', letterSpacing: 0.3, textAlign: 'center', width: 60 },
   stepLabelActive: { color: COLORS.red },
@@ -773,7 +773,7 @@ const mk__styles = () => StyleSheet.create({
   },
   stepIconBox: {
     width: 48, height: 48, borderRadius: 14,
-    backgroundColor: '#2A1215',
+    backgroundColor: COLORS.cardAlt,
     justifyContent: 'center', alignItems: 'center',
   },
   stepTitle: { fontSize: 20, fontWeight: '900', color: COLORS.white },
@@ -826,7 +826,7 @@ const mk__styles = () => StyleSheet.create({
     padding: 16, borderWidth: 2, borderColor: COLORS.border,
     alignItems: 'center', position: 'relative',
   },
-  selectCardActive: { borderColor: COLORS.red, backgroundColor: '#2A1215' },
+  selectCardActive: { borderColor: COLORS.red, backgroundColor: COLORS.cardAlt },
   selectCardEmoji: { fontSize: 28, marginBottom: 8 },
   selectCardTitle: { fontSize: 12, fontWeight: '700', color: COLORS.white, marginBottom: 4, textAlign: 'center', alignSelf: 'stretch' },
   selectCardDesc:  { fontSize: 11, color: COLORS.gray, textAlign: 'center', lineHeight: 16, alignSelf: 'stretch', marginTop: 2 },
@@ -856,7 +856,7 @@ const mk__styles = () => StyleSheet.create({
     borderWidth: 2, borderColor: COLORS.border,
     justifyContent: 'center', alignItems: 'center',
   },
-  dayBtnActive: { borderColor: COLORS.red, backgroundColor: '#2A1215' },
+  dayBtnActive: { borderColor: COLORS.red, backgroundColor: COLORS.cardAlt },
   dayBtnText: { fontSize: 14, fontWeight: '700', color: COLORS.gray },
   dayBtnTextActive: { color: COLORS.red },
   daysNote: { fontSize: 12, color: COLORS.gray, marginTop: 4 },
@@ -871,7 +871,7 @@ const mk__styles = () => StyleSheet.create({
   previewRowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.card },
   previewNum: {
     width: 24, height: 24, borderRadius: 12,
-    backgroundColor: '#2A1215', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: COLORS.cardAlt, justifyContent: 'center', alignItems: 'center',
   },
   previewNumText: { fontSize: 10, fontWeight: '700', color: COLORS.red },
   previewEx: { flex: 1, fontSize: 13, color: COLORS.white, fontWeight: '500' },
@@ -925,7 +925,7 @@ const mk__styles = () => StyleSheet.create({
   doneScroll: { paddingHorizontal: 24, paddingTop: 40, paddingBottom: 40, alignItems: 'center', gap: 16 },
   doneCheck: {
     width: 72, height: 72, borderRadius: 36,
-    backgroundColor: '#0d2b1e', borderWidth: 2, borderColor: COLORS.green,
+    backgroundColor: COLORS.cardAlt, borderWidth: 2, borderColor: COLORS.green,
     justifyContent: 'center', alignItems: 'center',
   },
   doneTitle: { fontSize: 28, fontWeight: '900', color: COLORS.white, textAlign: 'center', alignSelf: 'stretch' },
@@ -947,7 +947,7 @@ const mk__styles = () => StyleSheet.create({
   programRowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.card },
   programNum: {
     width: 26, height: 26, borderRadius: 13,
-    backgroundColor: '#2A1215', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: COLORS.cardAlt, justifyContent: 'center', alignItems: 'center',
   },
   programNumText: { fontSize: 11, fontWeight: '700', color: COLORS.red },
   programEx: { flex: 1, fontSize: 13, color: COLORS.white, fontWeight: '500' },
@@ -955,7 +955,7 @@ const mk__styles = () => StyleSheet.create({
   previewNote: { fontSize: 11, color: COLORS.gray, lineHeight: 16, marginBottom: 8, fontStyle: 'italic' },
   lockNotice: {
     flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: '#2A1215', borderRadius: 12,
+    backgroundColor: COLORS.cardAlt, borderRadius: 12,
     borderWidth: 1, borderColor: COLORS.red + '44',
     padding: 14, width: '100%',
   },
@@ -969,7 +969,7 @@ const mk__styles = () => StyleSheet.create({
   },
   startBtnText: { color: COLORS.white, fontSize: 16, fontWeight: '800', letterSpacing: 1 },
 
-  agePill:       { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#1A1A0A', borderRadius: 12, borderWidth: 1, borderColor: '#F5C84244', padding: 14, marginBottom: 4 },
+  agePill:       { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: COLORS.cardAlt, borderRadius: 12, borderWidth: 1, borderColor: '#F5C84244', padding: 14, marginBottom: 4 },
   agePillIcon:   { fontSize: 20 },
   agePillText:   { fontSize: 13, color: COLORS.gray },
   agePillAge:    { color: COLORS.gold, fontWeight: '800' },

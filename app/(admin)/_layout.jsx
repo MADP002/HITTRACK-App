@@ -6,8 +6,6 @@ import { db, auth } from '../../firebase';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { C } from '../../lib/theme';
 
-const RED = '#E63946';
-
 export default function AdminLayout() {
   const insets = useSafeAreaInsets();
   const [pendingCount, setPendingCount] = useState(0);
@@ -34,13 +32,13 @@ export default function AdminLayout() {
           paddingBottom: 12 + insets.bottom,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: RED,
+        tabBarActiveTintColor: C.red,
         tabBarInactiveTintColor: C.gray,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
       }}
     >
       <Tabs.Screen name="overview"      options={{ title: 'Overview',  tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'grid'         : 'grid-outline'}         size={22} color={color} /> }} />
-      <Tabs.Screen name="users"         options={{ title: 'Users',     tabBarBadge: pendingCount > 0 ? pendingCount : undefined, tabBarBadgeStyle: { backgroundColor: RED, fontSize: 10, minWidth: 16, height: 16 }, tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'people'       : 'people-outline'}       size={22} color={color} /> }} />
+      <Tabs.Screen name="users"         options={{ title: 'Users',     tabBarBadge: pendingCount > 0 ? pendingCount : undefined, tabBarBadgeStyle: { backgroundColor: C.red, fontSize: 10, minWidth: 16, height: 16 }, tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'people'       : 'people-outline'}       size={22} color={color} /> }} />
       <Tabs.Screen name="inbox"         options={{ title: 'Community',  tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'chatbubbles'  : 'chatbubbles-outline'}  size={22} color={color} /> }} />
       <Tabs.Screen name="leaderboard"   options={{ title: 'Rankings',  tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'trophy'       : 'trophy-outline'}       size={22} color={color} /> }} />
       <Tabs.Screen name="classes"       options={{ title: 'Classes',   tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'calendar'     : 'calendar-outline'}     size={22} color={color} /> }} />
