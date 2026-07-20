@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card, borderRadius: 16,
     borderWidth: 1, borderColor: COLORS.border,
     width: SCREEN_WIDTH * 0.88, overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 8 },
+    shadowColor: C.shadow, shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.5, shadowRadius: 16, elevation: 12,
   },
   announcementHeader: {

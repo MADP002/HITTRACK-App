@@ -93,7 +93,7 @@ const st = StyleSheet.create({
     backgroundColor: C.border,
     justifyContent: 'center', alignItems: 'center',
     marginBottom: 8,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowColor: C.shadow, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 6, elevation: 6,
   },
   homeBtnActive: {
