@@ -1,19 +1,16 @@
-import '../polyfills';
-import { useState, useEffect } from 'react';
-import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { loadSavedTheme, getThemeName, C } from '../lib/theme';
+import { getThemeName, C } from '../lib/theme';
 
+// The saved theme is applied in index.js BEFORE expo-router imports any
+// route module — it has to be, because module-scope StyleSheets capture
+// their colours at import time. By the time this renders the palette is
+// already correct, so there is nothing to wait for here. The old
+// `ready` gate blocked the first paint for no benefit (the screens had
+// already been built with the wrong palette anyway).
+// polyfills are also loaded from index.js now.
 export default function RootLayout() {
-  // Load the saved theme BEFORE rendering any screen, so every screen's
-  // StyleSheet is created with the correct palette.
-  const [ready, setReady] = useState(false);
-  useEffect(() => { loadSavedTheme().finally(() => setReady(true)); }, []);
-
-  if (!ready) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
-
   const isLight = getThemeName() === 'light';
   return (
     <SafeAreaProvider>
