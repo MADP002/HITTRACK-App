@@ -4,9 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PLANS, peso } from '../../lib/plans';
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
-const DISC_COLOR = { Boxing: C.red, 'Muay Thai': C.gold, Private: C.purple };
+// A function, not an object literal: a module-scope object would capture the
+// palette at import time and keep dark-theme accents after a theme switch.
+const discColor = (d) => ({ Boxing: C.red, 'Muay Thai': C.gold, Private: C.purple })[d];
 
 export default function PlansScreen() {
   const router = useRouter();
@@ -34,7 +36,7 @@ export default function PlansScreen() {
           <View key={cat} style={{ gap: 10 }}>
             <Text style={s.catTitle}>{cat}</Text>
             {PLANS.filter(p => p.category === cat).map(p => {
-              const col = DISC_COLOR[p.discipline] || C.gold;
+              const col = discColor(p.discipline) || C.gold;
               return (
                 <View key={p.id} style={[s.planCard, { borderColor: col + '33' }]}>
                   <View style={[s.planAccent, { backgroundColor: col }]} />
@@ -63,7 +65,7 @@ export default function PlansScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
   backBtn:{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, justifyContent: 'center', alignItems: 'center' },
@@ -86,3 +88,5 @@ const s = StyleSheet.create({
 
   footer: { fontSize: 10, color: C.gray, textAlign: 'center', marginTop: 4 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

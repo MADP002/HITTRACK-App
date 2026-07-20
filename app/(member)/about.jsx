@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const COACHES = [
   {
@@ -201,7 +201,7 @@ export default function AboutUsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   scroll: { paddingHorizontal: 16, paddingBottom: 50, gap: 16 },
 
@@ -269,3 +269,5 @@ const s = StyleSheet.create({
   contactLabel: { fontSize: 9, fontWeight: '700', color: C.gray, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 3 },
   contactVal:   { fontSize: 13, color: C.white, fontWeight: '500' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

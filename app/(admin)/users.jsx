@@ -21,7 +21,7 @@ import {
   isExpiringSoon, getStatusColor, getStatusLabel, getStatusIcon, STATUS,
 } from '../../lib/membership';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 import { EXTEND_PLANS } from '../../lib/plans';
 const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
@@ -1247,7 +1247,7 @@ export default function AdminUsersScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 40, gap: 10, paddingTop: 8 },
@@ -1396,3 +1396,5 @@ const s = StyleSheet.create({
   extendConfirm: { backgroundColor: C.green, borderRadius: 14, height: 50, justifyContent: 'center', alignItems: 'center', marginTop: 16 },
   extendConfirmText: { fontSize: 14, fontWeight: '900', color: '#04210f' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

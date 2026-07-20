@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { auth, db } from '../../firebase';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 const LEVEL_COLORS = { Beginner:'#fb923c', Intermediate:'#F5C842', Advanced:'#4ade80' };
 const LEVEL_ICONS  = { Beginner:'🥊', Intermediate:'⚡', Advanced:'🔥' };
 
@@ -188,7 +188,7 @@ export default function ClientsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
@@ -253,3 +253,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.cardAlt,
     justifyContent: 'center', alignItems: 'center',
   },});
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

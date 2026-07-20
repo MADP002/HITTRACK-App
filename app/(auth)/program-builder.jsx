@@ -13,7 +13,7 @@ import { auth, db } from '../../firebase';
 
 const { width } = Dimensions.get('window');
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
 // ── CONSTANTS (mirrors web version) ──────────────────────────────────────────
 
@@ -738,7 +738,7 @@ function FormField({ label, error, children }) {
 }
 
 // ── STYLES ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
   scroll: { paddingHorizontal: 20, paddingBottom: 40 },
 
@@ -977,3 +977,5 @@ const styles = StyleSheet.create({
   previewTypeText:{ fontSize: 9, fontWeight: '700', textTransform: 'uppercase' },
   previewMore:   { fontSize: 11, color: COLORS.gray, textAlign: 'center', paddingTop: 10, fontStyle: 'italic' },
 });
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

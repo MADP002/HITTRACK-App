@@ -13,14 +13,16 @@ import { buildSchedule, exerciseName, isRichExercise } from '../../lib/scheduleB
 import { computeDifficulty, computeDifficultyBreakdown, evaluateAdaptations } from '../../lib/adaptiveEngine';
 import { computeTrainingStats, computeWeeklyHistory, computeMissedDays } from '../../lib/trainingStats';
 import { canBook, computeMembershipState } from '../../lib/membership';
-import { C, glow } from '../../lib/theme';
+import { C, glow, registerThemedStyles } from '../../lib/theme';
 
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // Decision accent by severity — aligned with web Home.jsx (celebrate=gold, positive=green,
 // warning=red, info=blue) so the same rule looks the same on web and mobile.
-const SEV_COLOR = { celebrate: C.gold, positive: C.green, warning: C.red, info: C.blue };
-const sevColor = (s) => SEV_COLOR[s] || C.blue;
+// Built per call, not once at import — a module-scope object would freeze the
+// dark-theme accents and keep them after a theme switch.
+const sevColor = (s) =>
+  ({ celebrate: C.gold, positive: C.green, warning: C.red, info: C.blue })[s] || C.blue;
 
 // Plain-language note shown on rules the coach actually APPLIED to today's plan
 // (mirrors web RULE_ACTION). Other rules are advisory only.
@@ -451,7 +453,7 @@ export default function TodaysWorkoutScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -554,3 +556,5 @@ const s = StyleSheet.create({
   exHint:    { fontSize: 10, color: C.gray, fontWeight: '600' },
   savingText:{ fontSize: 10, color: C.gray, textAlign: 'center', marginTop: 2 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../firebase';
-import { C, getThemeName, setTheme } from '../../lib/theme';
+import { C, getThemeName, setTheme, registerThemedStyles } from '../../lib/theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -93,7 +93,7 @@ export default function SettingsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
   backBtn:{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, justifyContent: 'center', alignItems: 'center' },
@@ -120,3 +120,5 @@ const s = StyleSheet.create({
   logoutBtn:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.red + '14', borderWidth: 1, borderColor: C.red + '44', borderRadius: 14, height: 50, marginTop: 20 },
   logoutText: { fontSize: 14, fontWeight: '800', color: C.red },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

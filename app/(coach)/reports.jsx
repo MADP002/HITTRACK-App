@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, db } from '../../firebase';
 import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 // Centralized Training-Lab reports for a coach — every trainingRecordings doc
 // where coachUid == me (mirrors the web CoachDashboard "Reports" tab). Per-member
@@ -169,7 +169,7 @@ export default function CoachReportsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -216,3 +216,5 @@ const s = StyleSheet.create({
   videoBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.blue, borderRadius: 12, height: 50, marginTop: 20 },
   videoBtnText: { color: '#fff', fontSize: 14, fontWeight: '800' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

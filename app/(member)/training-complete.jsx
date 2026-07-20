@@ -18,7 +18,7 @@ import { getLevelLabel, getNextLevel, getLevelStars } from '../../lib/trainingPr
 const CLOUDINARY_CLOUD_NAME   = 'dthdcmisj';    // e.g. 'hittrack'
 const CLOUDINARY_UPLOAD_PRESET = 'hittrack_videos'; // e.g. 'hittrack_videos'
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 import Svg, { Polygon, Line, Circle, Text as SvgText } from 'react-native-svg';
 
 // ── Form Report Card radar (4 axes: Guard / Extension / Power / Balance) ──
@@ -578,7 +578,7 @@ export default function TrainingCompleteScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   scroll: { paddingHorizontal: 20, paddingTop: 40, paddingBottom: 50, gap: 20 },
 
@@ -643,3 +643,5 @@ const s = StyleSheet.create({
   coachAvatarText: { fontSize: 16, fontWeight: '900', color: C.blue },
   coachName:       { flex: 1, fontSize: 15, fontWeight: '700', color: C.white },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

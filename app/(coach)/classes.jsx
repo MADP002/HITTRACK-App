@@ -16,7 +16,7 @@ import {
 import { isClassActive, endClass, autoEndPastClasses } from '../../lib/classLifecycle';
 import { logActivity } from '../../lib/activityLog';
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 const LEVEL_COLORS = { Beginner:'#fb923c', Intermediate:'#F5C842', Advanced:'#4ade80' };
 const LEVEL_ICONS  = { Beginner:'🥊', Intermediate:'⚡', Advanced:'🔥' };
 const DAYS   = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -355,7 +355,7 @@ export default function ClassesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: {
@@ -478,3 +478,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.cardAlt,
     justifyContent: 'center', alignItems: 'center',
   },});
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

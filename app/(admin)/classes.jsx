@@ -15,7 +15,7 @@ import {
 import { isClassActive, autoEndPastClasses } from '../../lib/classLifecycle';
 import { logActivity } from '../../lib/activityLog';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const DAYS   = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -322,7 +322,7 @@ export default function AdminClassesScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -375,3 +375,5 @@ const s = StyleSheet.create({
   createBtn: { backgroundColor: C.red, borderRadius: 14, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 16 },
   createBtnText: { color: C.white, fontSize: 15, fontWeight: '800' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

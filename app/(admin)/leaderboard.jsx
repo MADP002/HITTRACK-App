@@ -9,7 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { db } from '../../firebase';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const LEVEL_BONUS  = { Beginner: 0, Intermediate: 150, Advanced: 350 };
@@ -231,7 +231,7 @@ export default function AdminLeaderboardScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -274,3 +274,5 @@ const s = StyleSheet.create({
   scoreBarBg: { height: 4, width: 50, backgroundColor: C.border, borderRadius: 50, overflow: 'hidden' },
   scoreBarFill: { height: '100%', borderRadius: 50 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

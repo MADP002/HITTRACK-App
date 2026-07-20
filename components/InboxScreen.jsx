@@ -13,7 +13,7 @@ import {
   getDocs, serverTimestamp, doc, deleteDoc, getDoc,
 } from 'firebase/firestore';
 
-import { C } from '../lib/theme';
+import { C, registerThemedStyles } from '../lib/theme';
 
 const ROLE_COLOR = { admin: '#c084fc', coach: '#42a5f5', member: '#F5C842' };
 const ROLE_ICON  = { admin: '👑',      coach: '🥊',       member: '🥋'     };
@@ -731,7 +731,7 @@ export default function InboxScreen({ embedded = false }) {
 }
 
 // ── STYLES ──────────────────────────────────────────────────────────────────
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
 
   // Conversation list header
@@ -855,3 +855,5 @@ const s = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     marginRight: 4,
   },});
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

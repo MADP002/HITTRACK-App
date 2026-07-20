@@ -10,7 +10,7 @@ import { createUserWithEmailAndPassword, signOut, sendEmailVerification } from '
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const MONTHS = [
   'January','February','March','April','May','June',
@@ -435,7 +435,7 @@ export default function SignUpScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 40 },
 
@@ -506,3 +506,5 @@ const s = StyleSheet.create({
   loginText: { color: C.gray, fontSize: 14 },
   loginLink: { color: C.red, fontSize: 14, fontWeight: '700' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

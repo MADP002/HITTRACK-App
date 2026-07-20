@@ -11,7 +11,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { auth, db } from '../../firebase';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 export default function MedicalCertificateScreen() {
   const router = useRouter();
@@ -237,7 +237,7 @@ export default function MedicalCertificateScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:    { flex: 1, backgroundColor: C.bg },
   center:  { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -279,3 +279,5 @@ const s = StyleSheet.create({
   submitBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: C.red, borderRadius: 12, height: 54, shadowColor: C.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
   submitBtnText: { color: C.white, fontSize: 15, fontWeight: '800' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

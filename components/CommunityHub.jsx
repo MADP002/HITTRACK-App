@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ForumBoard from './ForumBoard';
 import InboxScreen from './InboxScreen';
-import { C } from '../lib/theme';
+import { C, registerThemedStyles } from '../lib/theme';
 
 // Community hub — a segmented toggle between the Reddit-style Forum (synced with
 // web via the `forum` collection) and the Messages inbox (DMs + group chat).
@@ -28,7 +28,7 @@ export default function CommunityHub() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   toggleWrap: {
     flexDirection: 'row', gap: 6, margin: 12, padding: 4,
@@ -39,3 +39,5 @@ const s = StyleSheet.create({
   segText: { fontSize: 13, fontWeight: '800', color: C.gray, letterSpacing: 0.3 },
   segTextActive: { color: '#fff' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

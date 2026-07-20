@@ -13,7 +13,7 @@ import { canBook, computeMembershipState } from '../../lib/membership';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
 const LEVEL_COLOR  = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICON   = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
@@ -497,7 +497,7 @@ export default function LeaderboardScreen() {
 }
 
 // ── STYLES ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   scroll: { paddingHorizontal: 16, paddingBottom: 40, gap: 14, paddingTop: 16 },
 
@@ -700,3 +700,5 @@ const styles = StyleSheet.create({
   motivatorScore:      { fontSize: 26, fontWeight: '900' },
   motivatorScoreLabel: { fontSize: 8, color: COLORS.gray, fontWeight: '700', letterSpacing: 1 },
 });
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

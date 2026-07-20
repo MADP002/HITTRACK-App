@@ -18,7 +18,7 @@ import { logActivity } from '../../lib/activityLog';
 
 const { width: SW } = Dimensions.get('window');
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 const LEVEL_COLORS = { Beginner:'#fb923c', Intermediate:'#F5C842', Advanced:'#4ade80' };
 const LEVEL_ICONS  = { Beginner:'🥊', Intermediate:'⚡', Advanced:'🔥' };
 const LEVELS       = ['Beginner', 'Intermediate', 'Advanced'];
@@ -820,7 +820,7 @@ export default function MemberDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 40, gap: 14, paddingTop: 12 },
@@ -1033,8 +1033,10 @@ const styles = StyleSheet.create({
   openCertBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: COLORS.blue, borderRadius: 12, height: 50 },
   openCertBtnText:  { color: COLORS.white, fontSize: 14, fontWeight: '800' },
 });
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });
 
-const reportStyles = StyleSheet.create({
+const mk__reportStyles = () => StyleSheet.create({
   statsGrid:      { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   statBox:        { flexBasis: '47%', flexGrow: 1, backgroundColor: COLORS.inputBg, borderRadius: 14, borderWidth: 1, borderColor: COLORS.border, paddingVertical: 16, alignItems: 'center', gap: 4 },
   statBoxVal:     { fontSize: 22, fontWeight: '900', color: COLORS.white },
@@ -1043,3 +1045,5 @@ const reportStyles = StyleSheet.create({
   videoBtn:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: COLORS.blue, borderRadius: 12, height: 50, marginTop: 20 },
   videoBtnText:   { color: COLORS.white, fontSize: 14, fontWeight: '800' },
 });
+let reportStyles = mk__reportStyles();
+registerThemedStyles(() => { reportStyles = mk__reportStyles(); });

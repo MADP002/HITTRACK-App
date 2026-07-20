@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { auth } from '../../firebase';
 import { loadPunchAnalytics } from '../../lib/punchAnalytics';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 // Mirrors web PunchAnalyticsCard METRIC_DEFS. powerOutput stays null in
 // recordings mode (the pose pipeline owns it) — shown as "—".
@@ -158,7 +158,7 @@ export default function TrainingReportScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
   backBtn:{ width: 38, height: 38, borderRadius: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, justifyContent: 'center', alignItems: 'center' },
@@ -202,3 +202,5 @@ const s = StyleSheet.create({
   sessAcc:      { fontSize: 16, fontWeight: '900' },
   sessAccLabel: { fontSize: 8, color: '#555', fontWeight: '700' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

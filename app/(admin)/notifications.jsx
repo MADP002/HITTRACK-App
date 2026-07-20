@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { ACTIVITY_TYPES } from '../../lib/activityLog';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const SYSTEM_EVENT_TYPES = [
   'booking_created','booking_cancelled','class_created','class_deleted',
@@ -595,7 +595,7 @@ export default function AdminNotificationsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
   headerTitle: { fontSize: 22, fontWeight: '900', color: C.white },
@@ -685,3 +685,5 @@ const s = StyleSheet.create({
   postBtn: { backgroundColor: C.gold, borderRadius: 14, height: 52, justifyContent: 'center', alignItems: 'center', marginTop: 16 },
   postBtnText: { color: '#000', fontSize: 15, fontWeight: '800' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

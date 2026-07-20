@@ -12,7 +12,7 @@ import { doc, getDoc } from 'firebase/firestore';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = (SCREEN_WIDTH - 48) / 2;
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
 // ── BADGE DEFINITIONS ─────────────────────────────────────────────────────────
 const BADGES = [
@@ -349,7 +349,7 @@ export default function AchievementsScreen() {
 }
 
 // ── STYLES ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 32, gap: 14, paddingTop: 16 },
@@ -487,3 +487,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: '800', color: COLORS.white },
   emptySub:   { fontSize: 13, color: COLORS.gray },
 });
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

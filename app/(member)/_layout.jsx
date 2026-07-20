@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet } from 'react-native';
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 export default function MemberLayout() {
   const insets = useSafeAreaInsets();
@@ -87,7 +87,7 @@ export default function MemberLayout() {
   );
 }
 
-const st = StyleSheet.create({
+const mk__st = () => StyleSheet.create({
   homeBtn: {
     width: 52, height: 52, borderRadius: 26,
     backgroundColor: C.border,
@@ -101,3 +101,5 @@ const st = StyleSheet.create({
     shadowColor: '#E63946', shadowOpacity: 0.5,
   },
 });
+let st = mk__st();
+registerThemedStyles(() => { st = mk__st(); });

@@ -9,12 +9,14 @@ import {
   collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot,
   serverTimestamp, arrayUnion, arrayRemove, getDoc,
 } from 'firebase/firestore';
-import { C } from '../lib/theme';
+import { C, registerThemedStyles } from '../lib/theme';
 
 // ── Reddit-style community board. Reads/writes the SAME `forum` collection the
 //    web app uses (web src/pages/Forum.jsx), so posts/replies/likes sync both ways.
 const CATEGORIES = ['General', 'Training', 'Nutrition', 'Equipment', 'Events', 'Other'];
-const CAT_COLORS = { General: C.gold, Training: C.red, Nutrition: C.green, Equipment: C.blue, Events: C.purple, Other: C.gray };
+// A function, not an object literal: a module-scope object would capture the
+// palette at import time and keep dark-theme accents after a theme switch.
+const catColor = (c) => ({ General: C.gold, Training: C.red, Nutrition: C.green, Equipment: C.blue, Events: C.purple, Other: C.gray })[c];
 const CAT_ICONS  = { General: '💬', Training: '🏋️', Nutrition: '🥗', Equipment: '🥊', Events: '📅', Other: '💡' };
 const ROLE_BADGE = {
   admin: { color: C.purple, label: 'ADMIN', icon: '👑' },
@@ -143,7 +145,7 @@ export default function ForumBoard() {
 
   // ─────────────────────────── THREAD VIEW ───────────────────────────
   if (activePost) {
-    const cc = CAT_COLORS[activePost.category] || C.gray;
+    const cc = catColor(activePost.category) || C.gray;
     const liked = (activePost.likes || []).includes(me?.uid);
     return (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -269,7 +271,7 @@ export default function ForumBoard() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
           {['All', ...CATEGORIES].map(c => {
             const active = filterCat === c;
-            const cc = c === 'All' ? C.gold : (CAT_COLORS[c] || C.gray);
+            const cc = c === 'All' ? C.gold : (catColor(c) || C.gray);
             const icon = c === 'All' ? '🔥' : CAT_ICONS[c];
             return (
               <TouchableOpacity key={c} onPress={() => setFilterCat(c)} style={[s.chip, active && { backgroundColor: cc + '22', borderColor: cc + '66' }]}>
@@ -289,7 +291,7 @@ export default function ForumBoard() {
             <Text style={s.formLabel}>CATEGORY</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
               {CATEGORIES.map(c => {
-                const active = newCategory === c; const cc = CAT_COLORS[c] || C.gray;
+                const active = newCategory === c; const cc = catColor(c) || C.gray;
                 return (
                   <TouchableOpacity key={c} onPress={() => setNewCategory(c)} style={[s.chip, active && { backgroundColor: cc + '22', borderColor: cc + '66' }]}>
                     <Text style={[s.chipText, { color: active ? cc : C.gray }]}>{CAT_ICONS[c]} {c}</Text>
@@ -314,7 +316,7 @@ export default function ForumBoard() {
             <Text style={s.emptySub}>{searchQ || filterCat !== 'All' ? 'Try a different search or category' : 'Be the first to start a discussion!'}</Text>
           </View>
         ) : filtered.map(p => {
-          const cc = CAT_COLORS[p.category] || C.gray;
+          const cc = catColor(p.category) || C.gray;
           const liked = (p.likes || []).includes(me?.uid);
           const replyCount = (p.replies || []).length;
           const answered = (p.replies || []).some(r => r.authorRole === 'coach' || r.authorRole === 'admin');
@@ -359,7 +361,7 @@ export default function ForumBoard() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: C.bg },
 
   // List
@@ -449,3 +451,5 @@ const s = StyleSheet.create({
   replyInput: { flex: 1, backgroundColor: C.card, borderRadius: 20, borderWidth: 1, borderColor: C.border, paddingHorizontal: 16, paddingVertical: 10, color: C.white, fontSize: 14, maxHeight: 120 },
   sendBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.red, justifyContent: 'center', alignItems: 'center' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

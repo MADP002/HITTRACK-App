@@ -26,7 +26,7 @@ import { ACTIVITY_TYPES } from '../../lib/activityLog';
 import {
   computeMembershipState, daysRemaining, getStatusLabel, STATUS,
 } from '../../lib/membership';
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const ymd = (d) => {
   const p = (n) => String(n).padStart(2, '0');
@@ -292,7 +292,7 @@ export default function DailyReportScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
@@ -322,3 +322,5 @@ const s = StyleSheet.create({
   exportBtnText: { color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: 0.5 },
   footer:        { fontSize: 10, color: C.gray, textAlign: 'center', marginTop: 18 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

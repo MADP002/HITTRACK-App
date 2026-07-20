@@ -14,7 +14,7 @@ import { loadPoseModel, detectPoseFromPhoto } from '../../lib/poseDetection';
 import { createDetector } from '../../lib/moveDetector';
 import { playSuccessSound, speakEncouragement, ENCOURAGEMENT_PHRASES } from '../../lib/sounds';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const CAPTURE_INTERVAL_MS = 60;    // floor between captures — real cadence is paced by device speed
 const SAFETY_MAX_DURATION_SEC = 1800; // 30 min battery-safety net only, not a real workout timer
@@ -459,7 +459,7 @@ export default function TrainingCameraScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   camera: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14, paddingHorizontal: 30 },
@@ -501,3 +501,5 @@ const s = StyleSheet.create({
   feedbackTextWrap: { position: 'absolute', top: '40%', left: 0, right: 0, alignItems: 'center' },
   feedbackTextStyle: { fontSize: 34, fontWeight: '900', color: C.white, textShadowColor: 'rgba(0,0,0,0.8)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

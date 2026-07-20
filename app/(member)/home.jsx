@@ -17,7 +17,7 @@ import { getMemberLevel, LEVEL_COLOR as ML_COLOR } from '../../lib/memberLevel';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
 // Skill division comes from getMemberLevel (Beginner/Intermediate/Advanced only).
 // WORKOUTS_PER_LEVEL drives the "Workout Milestones" badge bar — pure
@@ -1039,7 +1039,7 @@ export default function HomeScreen() {
 }
 
 // ── STYLES ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 32, gap: 14 },
@@ -1343,3 +1343,5 @@ const styles = StyleSheet.create({
   lvlBtn: { width: '100%', borderRadius: 50, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
   lvlBtnText: { fontSize: 13, fontWeight: '800', color: '#000', letterSpacing: 1 },
 });
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

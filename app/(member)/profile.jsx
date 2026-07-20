@@ -12,7 +12,7 @@ import { doc, getDoc, updateDoc, deleteDoc, setDoc, writeBatch, getDocs, query, 
 import { auth, db } from '../../firebase';
 
 // ── CONSTANTS ─────────────────────────────────────────────────────────────────
-import { C as COLORS } from '../../lib/theme';
+import { C as COLORS, registerThemedStyles } from '../../lib/theme';
 
 const LEVEL_COLORS = {
   Beginner: '#fb923c', Intermediate: '#F5C842',
@@ -676,7 +676,7 @@ export default function ProfileScreen() {
 }
 
 // ── STYLES ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const mk__styles = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: COLORS.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 32, gap: 14, paddingTop: 16 },
@@ -867,3 +867,5 @@ const styles = StyleSheet.create({
   },
   deleteAccountText: { fontSize: 12, fontWeight: '700', color: COLORS.red },
 });
+let styles = mk__styles();
+registerThemedStyles(() => { styles = mk__styles(); });

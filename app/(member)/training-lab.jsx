@@ -14,7 +14,7 @@ import {
   getRequiredReps, getTypeInfo, MOVEMENT_LIBRARY,
 } from '../../lib/trainingPrograms';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const LEVEL_ORDER = ['beginner', 'intermediate', 'advanced'];
 
@@ -369,7 +369,7 @@ export default function TrainingLabScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -429,3 +429,5 @@ const s = StyleSheet.create({
   certGateBtn:        { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.red, borderRadius: 14, height: 52, paddingHorizontal: 24, justifyContent: 'center', width: '100%' },
   certGateBtnText:    { fontSize: 14, fontWeight: '800', color: C.white },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

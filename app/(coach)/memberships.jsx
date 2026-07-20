@@ -13,7 +13,7 @@ import {
   computeMembershipState, daysRemaining, fmtExpiry, fmtRemaining,
   isExpiringSoon, getStatusColor, getStatusLabel, getStatusIcon, STATUS,
 } from '../../lib/membership';
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 // Coach membership view — SAME visibility as admin (see who expires + trial),
 // but LESS power: coaches can only send a renewal Remind. Extend/Pause are
@@ -189,7 +189,7 @@ export default function CoachMembershipsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
@@ -223,3 +223,5 @@ const s = StyleSheet.create({
   emptyBox:  { alignItems: 'center', gap: 10, paddingTop: 60 },
   emptyTitle:{ fontSize: 16, fontWeight: '800', color: C.white },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

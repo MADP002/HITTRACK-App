@@ -10,7 +10,7 @@ import { auth, db } from '../../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { getTypeInfo, getLevelLabel, getRequiredReps } from '../../lib/trainingPrograms';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 export default function TrainingDetailScreen() {
   const router = useRouter();
@@ -181,7 +181,7 @@ export default function TrainingDetailScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   scroll: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 30, gap: 14 },
@@ -235,3 +235,5 @@ const s = StyleSheet.create({
 
   backBtn: { marginTop: 16, padding: 12 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

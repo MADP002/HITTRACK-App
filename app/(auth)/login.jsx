@@ -10,7 +10,7 @@ import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut, sendEmailV
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -368,7 +368,7 @@ export default function LoginScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 40, paddingBottom: 40 },
 
@@ -431,3 +431,5 @@ const s = StyleSheet.create({
   resetDoneBtn:      { backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, height: 50, paddingHorizontal: 32, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   resetDoneBtnText:  { color: C.white, fontSize: 14, fontWeight: '700' },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

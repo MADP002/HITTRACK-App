@@ -13,7 +13,7 @@ import { collection, getDocs, doc, getDoc, onSnapshot } from 'firebase/firestore
 import { isClassActive } from '../../lib/classLifecycle';
 import { ACTIVITY_TYPES } from '../../lib/activityLog';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
 const GOAL_COLORS  = { 'Learn Boxing': '#F5C842', 'Lose Weight': '#42a5f5', 'Build Strength': '#4ade80', 'Compete': '#c084fc' };
@@ -278,7 +278,7 @@ export default function AdminOverviewScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 40, gap: 14 },
@@ -333,3 +333,5 @@ const s = StyleSheet.create({
   actTime: { fontSize: 9, color: C.gray, marginTop: 2 },
   emptyText: { fontSize: 12, color: C.gray, textAlign: 'center', paddingVertical: 16 },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });

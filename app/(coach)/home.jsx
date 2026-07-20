@@ -11,7 +11,7 @@ import { auth, db } from '../../firebase';
 import { collection, getDocs, doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { isClassActive } from '../../lib/classLifecycle';
 
-import { C } from '../../lib/theme';
+import { C, registerThemedStyles } from '../../lib/theme';
 
 const LEVEL_COLORS = { Beginner: '#fb923c', Intermediate: '#F5C842', Advanced: '#4ade80' };
 const LEVEL_ICONS  = { Beginner: '🥊', Intermediate: '⚡', Advanced: '🔥' };
@@ -251,7 +251,7 @@ export default function CoachHomeScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const mk__s = () => StyleSheet.create({
   safe:   { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 16, paddingBottom: 40, gap: 14 },
@@ -336,3 +336,5 @@ const s = StyleSheet.create({
   },
   attentionBtnText: { fontSize: 14, fontWeight: '800', color: C.white },
 });
+let s = mk__s();
+registerThemedStyles(() => { s = mk__s(); });
