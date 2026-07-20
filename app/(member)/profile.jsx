@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
   lockedIcon:   { fontSize: 18 },
   lockedLabel:  { fontSize: 8, color: COLORS.gray, fontWeight: '700', letterSpacing: 0.5 },
   lockedVal:    { fontSize: 11, fontWeight: '700', color: COLORS.white, textAlign: 'center' },
-  lockedBadge:  { fontSize: 8, color: C.gray },
+  lockedBadge:  { fontSize: 8, color: COLORS.gray },
 
   // ── Edit Fields
   editGrid: { gap: 12 },
@@ -851,7 +851,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', gap: 8,
     height: 52, borderRadius: 14,
   },
-  editBtn:      { backgroundColor: C.border },
+  editBtn:      { backgroundColor: COLORS.border },
   saveBtn:      { backgroundColor: '#16a34a' },
   logoutBtn:    { backgroundColor: COLORS.red },
   bottomBtnText:{ color: COLORS.white, fontSize: 14, fontWeight: '800', letterSpacing: 0.5 },

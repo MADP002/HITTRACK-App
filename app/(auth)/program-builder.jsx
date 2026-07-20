@@ -802,7 +802,7 @@ const styles = StyleSheet.create({
 
   // BMI
   bmiCard: {
-    backgroundColor: C.card, borderRadius: 14,
+    backgroundColor: COLORS.card, borderRadius: 14,
     padding: 16, borderWidth: 1, marginBottom: 16,
   },
   bmiRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
@@ -863,12 +863,12 @@ const styles = StyleSheet.create({
 
   // Program Preview
   previewBox: {
-    backgroundColor: C.bg, borderRadius: 14,
-    padding: 16, borderWidth: 1, borderColor: C.cardAlt, marginTop: 16,
+    backgroundColor: COLORS.bg, borderRadius: 14,
+    padding: 16, borderWidth: 1, borderColor: COLORS.cardAlt, marginTop: 16,
   },
   previewTitle: { fontSize: 10, fontWeight: '700', color: COLORS.red, letterSpacing: 0.8, marginBottom: 12 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  previewRowBorder: { borderBottomWidth: 1, borderBottomColor: C.card },
+  previewRowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.card },
   previewNum: {
     width: 24, height: 24, borderRadius: 12,
     backgroundColor: '#2A1215', justifyContent: 'center', alignItems: 'center',
@@ -937,14 +937,14 @@ const styles = StyleSheet.create({
   summaryTitle: { fontSize: 10, fontWeight: '700', color: COLORS.red, letterSpacing: 0.8 },
   statsGrid: { flexDirection: 'row', gap: 8, marginTop: 12 },
   statBox: {
-    flex: 1, backgroundColor: C.card, borderRadius: 12,
+    flex: 1, backgroundColor: COLORS.card, borderRadius: 12,
     padding: 10, borderWidth: 1, borderColor: COLORS.border, alignItems: 'center',
   },
   statLabel: { fontSize: 8,  fontWeight: '700', color: COLORS.gray, letterSpacing: 0.5, marginBottom: 4, alignSelf: 'stretch', textAlign: 'center' },
   statVal:   { fontSize: 18, fontWeight: '900', alignSelf: 'stretch', textAlign: 'center' },
   statSub:   { fontSize: 9,  color: COLORS.gray, marginTop: 2, textAlign: 'center', alignSelf: 'stretch' },
   programRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  programRowBorder: { borderBottomWidth: 1, borderBottomColor: C.card },
+  programRowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.card },
   programNum: {
     width: 26, height: 26, borderRadius: 13,
     backgroundColor: '#2A1215', justifyContent: 'center', alignItems: 'center',

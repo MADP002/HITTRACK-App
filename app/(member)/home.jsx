@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card, borderRadius: 16,
     borderWidth: 1, borderColor: COLORS.border,
     width: SCREEN_WIDTH * 0.88, overflow: 'hidden',
-    shadowColor: C.shadow, shadowOffset: { width: 0, height: 8 },
+    shadowColor: COLORS.shadow, shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.5, shadowRadius: 16, elevation: 12,
   },
   announcementHeader: {
@@ -1094,7 +1094,7 @@ const styles = StyleSheet.create({
   announcementItem: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14,
   },
-  itemBorder:      { borderBottomWidth: 1, borderBottomColor: C.card },
+  itemBorder:      { borderBottomWidth: 1, borderBottomColor: COLORS.card },
   announcementIcon: {
     width: 32, height: 32, borderRadius: 8,
     backgroundColor: '#1E1E00',
@@ -1275,7 +1275,7 @@ const styles = StyleSheet.create({
   classTagText: { fontSize: 9, fontWeight: '700' },
   enrollBtn:    { borderRadius: 12, height: 46, justifyContent: 'center', alignItems: 'center' },
   enrollBtnJoin: { backgroundColor: '#42a5f5' },
-  enrollBtnLeave:{ backgroundColor: C.card, borderWidth: 1, borderColor: '#4ade8055' },
+  enrollBtnLeave:{ backgroundColor: COLORS.card, borderWidth: 1, borderColor: '#4ade8055' },
   enrollBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.white },
 
   // Coach Feedback card
@@ -1305,7 +1305,7 @@ const styles = StyleSheet.create({
   popupBody:  { fontSize: 13, color: COLORS.lightGray, textAlign: 'center', lineHeight: 20 },
 
   trialCard: {
-    width: '100%', maxWidth: 380, backgroundColor: C.bg,
+    width: '100%', maxWidth: 380, backgroundColor: COLORS.bg,
     borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(66,165,245,0.4)',
     padding: 28, alignItems: 'center', gap: 14, overflow: 'hidden',
   },
@@ -1324,7 +1324,7 @@ const styles = StyleSheet.create({
   trialBtnText: { fontSize: 14, fontWeight: '800', color: '#fff', letterSpacing: 0.5 },
 
   levelCard: {
-    width: '100%', maxWidth: 400, backgroundColor: C.bg,
+    width: '100%', maxWidth: 400, backgroundColor: COLORS.bg,
     borderRadius: 24, borderWidth: 2, padding: 28, alignItems: 'center', gap: 12,
   },
   lvlTitle: { fontSize: 26, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
