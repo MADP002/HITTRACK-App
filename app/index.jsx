@@ -44,14 +44,25 @@ export default function Index() {
   const [name, setName]     = useState('');
 
   useEffect(() => {
-    let done = false;
-    const go = (r) => { if (!done) { done = true; setName(r.name || ''); setTarget(r.route); } };
+    let navigated = false;
+    // Happy path is FIRST-WINS so the cached route renders immediately and
+    // the slower re-validation doesn't yank the screen around.
+    const go = (r) => { if (!navigated) { navigated = true; setName(r.name || ''); setTarget(r.route); } };
+    // A BLOCK must always win, even after the fast path already rendered.
+    // Without this, disabling/demoting an account had no effect for that
+    // session: the cache let them in and the check that caught it was a
+    // no-op, so they stayed in until they happened to relaunch.
+    const forceLogin = async () => {
+      await AsyncStorage.removeItem(CACHE_KEY).catch(() => {});
+      navigated = true;
+      setTarget('/(auth)/login');
+    };
 
     const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) { await AsyncStorage.removeItem(CACHE_KEY).catch(() => {}); go({ route: '/(auth)/login' }); return; }
+      if (!user) { await forceLogin(); return; }
 
-      // Email verification is checked from the auth object itself — no
-      // network needed — so the gate still applies on the fast path.
+      // Email verification is read from the auth object — no network — so
+      // that gate still applies on the fast path.
       // 1) Fast path: trust the cached decision for this same uid.
       try {
         const raw = await AsyncStorage.getItem(CACHE_KEY);
@@ -61,25 +72,25 @@ export default function Index() {
         }
       } catch (_) {}
 
-      // 2) Always re-validate against Firestore; updates the cache for
-      //    next launch, and still routes if the fast path didn't fire.
+      // 2) Always re-validate against Firestore. This both routes when the
+      //    fast path didn't fire AND revokes access if the account changed.
       try {
         const snap = await getDoc(doc(db, 'users', user.uid));
-        if (!snap.exists()) { go({ route: '/(auth)/login' }); return; }
+        if (!snap.exists()) { await forceLogin(); return; }   // deleted account
         const data = snap.data();
-        if (data.requiresEmailVerification && !user.emailVerified) {
-          await AsyncStorage.removeItem(CACHE_KEY).catch(() => {});
-          go({ route: '/(auth)/login' });
-          return;
-        }
+        if (data.requiresEmailVerification && !user.emailVerified) { await forceLogin(); return; }
+
         const r = resolveRoute(data);
+        if (r.route === '/(auth)/login') { await forceLogin(); return; }  // disabled / demoted / pending
+
         AsyncStorage.setItem(CACHE_KEY, JSON.stringify({
           ...r, uid: user.uid, requiresEmailVerification: !!data.requiresEmailVerification,
         })).catch(() => {});
         go(r);
       } catch (e) {
+        // Network failure only — don't evict a already-restored session.
         console.warn('Session restore failed:', e?.message);
-        go({ route: '/(auth)/login' });
+        if (!navigated) go({ route: '/(auth)/login' });
       }
     });
     return () => unsub();
