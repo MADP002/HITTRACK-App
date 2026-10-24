@@ -1,12 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, SafeAreaView, KeyboardAvoidingView,
-  Platform, ScrollView, ActivityIndicator, Alert,
+  Platform, ScrollView, ActivityIndicator, Linking,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { createUserWithEmailAndPassword, signOut, sendEmailVerification } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendEmailVerification } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
@@ -33,6 +33,18 @@ function getStrength(pw) {
   if (score === 3) return { label: 'Good',   color: C.gold,   pct: 70  };
   if (score === 4) return { label: 'Strong', color: C.green,  pct: 90  };
   return                  { label: 'Strong', color: C.green,  pct: 100 };
+}
+
+// Seconds the member must wait between verification emails. Firebase throttles
+// rapid resends (auth/too-many-requests), so we pace the button instead.
+const RESEND_COOLDOWN_S = 60;
+
+function resendErrorMessage(e) {
+  const msgs = {
+    'auth/too-many-requests': 'Too many requests — a verification email was already sent. Check your inbox and spam folder, then wait a few minutes before resending.',
+    'auth/network-request-failed': 'No internet connection. Please check your network.',
+  };
+  return msgs[e.code] || `Could not resend (${e.code || e.message || 'unknown error'}). Check your inbox first — the original link may still work.`;
 }
 
 // ── Age from DOB ──────────────────────────────────────────────────────────
@@ -64,6 +76,22 @@ export default function SignUpScreen() {
   const [showConfirm,  setShowConfirm]  = useState(false);
   const [loading,      setLoading]      = useState(false);
   const [errors,       setErrors]       = useState({});
+
+  // ── "Check your email" screen ──
+  // After signup we stay here instead of an alert that jumps to Login, so a
+  // member whose link never arrived can resend it right away — before, the
+  // resend button only appeared after a failed unverified login. Mirrors web.
+  const [verifyEmail, setVerifyEmail] = useState('');    // set once the account exists
+  const [verifySent,  setVerifySent]  = useState(false); // did the signup-time email go out?
+  const [resending,   setResending]   = useState(false);
+  const [resendMsg,   setResendMsg]   = useState(null);  // { ok, text }
+  const [cooldown,    setCooldown]    = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   const updateField = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }));
@@ -129,7 +157,8 @@ export default function SignUpScreen() {
       const dobStr  = `${form.dobYear}-${form.dobMonth.padStart(2,'0')}-${form.dobDay.padStart(2,'0')}`;
 
       // Email verification — send the link right after account creation.
-      try { await sendEmailVerification(cred.user); } catch (_) {}
+      let sent = false;
+      try { await sendEmailVerification(cred.user); sent = true; } catch (_) {}
 
       {
         // Member — seed the 7-day trial + one-trial-per-email stamp, mirroring
@@ -191,11 +220,9 @@ export default function SignUpScreen() {
         // Require email verification before first login (which then routes to
         // the program builder). Sign out so they must verify + log in.
         await signOut(auth);
-        Alert.alert(
-          '✅ Account Created',
-          `We sent a verification link to ${normalizedEmail}. Please verify your email, then log in to finish setting up your training program.`,
-          [{ text: 'Go to Login', onPress: () => router.replace('/(auth)/login') }]
-        );
+        setVerifySent(sent);
+        setCooldown(sent ? RESEND_COOLDOWN_S : 0);  // if the first send failed, allow an immediate retry
+        setVerifyEmail(normalizedEmail);
       }
     } catch (error) {
       let msg = 'Sign up failed. Please try again.';
@@ -208,6 +235,116 @@ export default function SignUpScreen() {
       setLoading(false);
     }
   };
+
+  // Resend the verification link. The member is signed out (login is gated on
+  // verification), so — like login.jsx — sign in briefly with the password they
+  // just typed, send, and sign straight back out.
+  const handleResend = async () => {
+    if (resending || cooldown > 0) return;
+    setResending(true);
+    setResendMsg(null);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, verifyEmail, form.password);
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      setVerifySent(true);
+      setCooldown(RESEND_COOLDOWN_S);
+      setResendMsg({ ok: true, text: `A new verification link was sent to ${verifyEmail}.` });
+    } catch (e) {
+      console.error('[resendVerification] failed:', e);
+      signOut(auth).catch(() => {});
+      setResendMsg({ ok: false, text: resendErrorMessage(e) });
+    } finally {
+      setResending(false);
+    }
+  };
+
+  // Gmail app if installed, otherwise Gmail in the browser.
+  const openGmail = () => {
+    Linking.openURL('googlegmail://').catch(() => Linking.openURL('https://mail.google.com/').catch(() => {}));
+  };
+
+  if (verifyEmail) {
+    const isGmail   = /@(gmail|googlemail)\.com$/i.test(verifyEmail);
+    const canResend = !resending && cooldown <= 0;
+    return (
+      <SafeAreaView style={s.safe}>
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+          <View style={[s.card, { marginTop: 24 }]}>
+            <View style={s.vHead}>
+              <View style={s.vIconWrap}>
+                <Ionicons name="mail-unread-outline" size={34} color={C.red} />
+              </View>
+              <Text style={s.vEyebrow}>ACCOUNT CREATED · ONE LAST STEP</Text>
+              <Text style={s.vTitle}>Verify your email</Text>
+              <Text style={s.vSub}>
+                {verifySent ? 'We sent a verification link to' : 'Your account is ready, but the verification email could not be sent to'}
+              </Text>
+              <Text style={s.vEmail}>{verifyEmail}</Text>
+            </View>
+
+            {!verifySent && !resendMsg && (
+              <View style={s.waiverNotice}>
+                <Ionicons name="warning-outline" size={14} color={C.gold} />
+                <Text style={s.waiverNoticeText}>
+                  Tap <Text style={{ fontWeight: '800' }}>Resend verification email</Text> below to get your link.
+                </Text>
+              </View>
+            )}
+
+            <View style={s.vSteps}>
+              {['Open your email inbox', 'Tap the verification link in the email', 'Come back here and log in'].map((t, i) => (
+                <View key={t} style={s.vStepRow}>
+                  <View style={s.vStepNum}><Text style={s.vStepNumText}>{i + 1}</Text></View>
+                  <Text style={s.vStepText}>{t}</Text>
+                </View>
+              ))}
+            </View>
+
+            {isGmail && (
+              <TouchableOpacity style={s.vGmailBtn} onPress={openGmail} activeOpacity={0.85}>
+                <Ionicons name="open-outline" size={16} color={C.white} />
+                <Text style={s.vGmailText}>Open Gmail</Text>
+              </TouchableOpacity>
+            )}
+
+            <View style={s.vTips}>
+              <Text style={s.vTipsTitle}>DIDN'T GET IT?</Text>
+              {[
+                'Check your Spam and Promotions folders',
+                'Search your inbox for “verify”',
+                'Give it a minute or two to arrive',
+                'Wrong email address? Ask the front desk to fix it',
+              ].map(t => <Text key={t} style={s.vTip}>• {t}</Text>)}
+            </View>
+
+            {resendMsg && (
+              <View style={[s.errorBox, resendMsg.ok && { backgroundColor: C.green + '14', borderColor: C.green }]}>
+                <Ionicons name={resendMsg.ok ? 'checkmark-circle-outline' : 'alert-circle-outline'} size={16} color={resendMsg.ok ? C.green : C.red} />
+                <Text style={[s.errorBoxText, resendMsg.ok && { color: C.green }]}>{resendMsg.text}</Text>
+              </View>
+            )}
+
+            <TouchableOpacity style={[s.vResendBtn, !canResend && { opacity: 0.55 }]} onPress={handleResend} disabled={!canResend} activeOpacity={0.85}>
+              {resending
+                ? <ActivityIndicator color={C.blue} />
+                : <>
+                    <Ionicons name="mail-outline" size={16} color={C.blue} />
+                    <Text style={s.vResendText}>
+                      {cooldown > 0 ? `Resend available in ${cooldown}s` : 'Resend verification email'}
+                    </Text>
+                  </>
+              }
+            </TouchableOpacity>
+
+            <TouchableOpacity style={s.submitBtn} onPress={() => router.replace('/(auth)/login')} activeOpacity={0.85}>
+              <Text style={s.submitBtnText}>I'VE VERIFIED — LOG IN</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={s.safe}>
@@ -501,6 +638,26 @@ const mk__s = () => StyleSheet.create({
 
   submitBtn:     { backgroundColor: C.red, borderRadius: 12, height: 54, justifyContent: 'center', alignItems: 'center', marginTop: 8, shadowColor: C.red, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
   submitBtnText: { color: C.white, fontSize: 16, fontWeight: '800', letterSpacing: 2 },
+
+  // "Check your email" screen
+  vHead:        { alignItems: 'center', marginBottom: 20 },
+  vIconWrap:    { width: 68, height: 68, borderRadius: 34, backgroundColor: C.red + '18', borderWidth: 1, borderColor: C.red + '44', justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
+  vEyebrow:     { fontSize: 11, fontWeight: '800', color: C.red, letterSpacing: 1.5, marginBottom: 6, textAlign: 'center' },
+  vTitle:       { fontSize: 22, fontWeight: '900', color: C.white, marginBottom: 10 },
+  vSub:         { fontSize: 13, color: C.gray, textAlign: 'center', lineHeight: 19 },
+  vEmail:       { fontSize: 14, fontWeight: '800', color: C.white, marginTop: 3, textAlign: 'center' },
+  vSteps:       { gap: 10, marginBottom: 18, marginTop: 4 },
+  vStepRow:     { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  vStepNum:     { width: 26, height: 26, borderRadius: 13, backgroundColor: C.red + '18', borderWidth: 1, borderColor: C.red + '55', justifyContent: 'center', alignItems: 'center' },
+  vStepNumText: { color: C.red, fontSize: 12, fontWeight: '800' },
+  vStepText:    { flex: 1, color: C.lightGray, fontSize: 13 },
+  vGmailBtn:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 12, height: 48, marginBottom: 16 },
+  vGmailText:   { color: C.white, fontSize: 14, fontWeight: '700' },
+  vTips:        { backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 12, marginBottom: 16 },
+  vTipsTitle:   { fontSize: 11, fontWeight: '800', color: C.gray, letterSpacing: 1, marginBottom: 6 },
+  vTip:         { fontSize: 12, color: C.gray, lineHeight: 20 },
+  vResendBtn:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.blue + '14', borderWidth: 1, borderColor: C.blue + '44', borderRadius: 12, height: 50 },
+  vResendText:  { color: C.blue, fontSize: 14, fontWeight: '700' },
 
   loginRow:  { flexDirection: 'row', justifyContent: 'center', marginTop: 28 },
   loginText: { color: C.gray, fontSize: 14 },
