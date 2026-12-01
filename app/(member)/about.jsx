@@ -16,12 +16,6 @@ const COACHES = [
     color: C.red,
     achievement: '2x Awardee of Makati Government Professional Instructor',
   },
-  {
-    name: 'Coach Michael Labordo', role: 'Assistant Coach · 8 Years Experience',
-    initial: 'ML', specialty: 'Boxing · Conditioning',
-    color: C.gold,
-    achievement: '3x URCC Winner',
-  },
 ];
 
 const VALUES = [
@@ -34,7 +28,7 @@ const VALUES = [
 const GYM_STATS = [
   { val: '8+',  label: 'Years Running',  icon: '📅' },
   { val: '40+', label: 'Active Members', icon: '👊' },
-  { val: '2',   label: 'Expert Coaches', icon: '🥊' },
+  { val: '1',   label: 'Expert Coach',   icon: '🥊' },
   { val: '4',   label: 'Class Types',    icon: '📋' },
 ];
 
