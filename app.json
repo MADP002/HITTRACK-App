@@ -1,7 +1,7 @@
 {
   "expo": {
     "scheme": "hittrack",
-    "name": "Hittrack",
+    "name": "Wildbout:Hittrack",
     "slug": "Hittrack",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,8 +16,8 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "HitTrack needs camera access to track your boxing movements.",
-        "NSMicrophoneUsageDescription": "HitTrack needs microphone access to record your training sessions."
+        "NSCameraUsageDescription": "Wildbout:Hittrack needs camera access to track your boxing movements.",
+        "NSMicrophoneUsageDescription": "Wildbout:Hittrack needs microphone access to record your training sessions."
       }
     },
     "android": {

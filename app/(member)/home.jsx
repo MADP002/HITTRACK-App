@@ -547,8 +547,8 @@ export default function HomeScreen() {
 
       {/* ── TOP BAR ── */}
       <View style={styles.topBar}>
-        <View>
-          <Text style={styles.appName}>🥊 HITTRACK</Text>
+        <View style={{ flexShrink: 1, marginRight: 8 }}>
+          <Text style={styles.appName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>🥊 WILDBOUT:HITTRACK</Text>
           <Text style={styles.topBarSub}>Member Dashboard</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -974,7 +974,7 @@ export default function HomeScreen() {
           <View style={styles.trialCard}>
             <View style={styles.trialAccent} />
             <Text style={{ fontSize: 46 }}>🎉</Text>
-            <Text style={styles.popupTitle}>WELCOME TO HITTRACK!</Text>
+            <Text style={styles.popupTitle}>WELCOME TO WILDBOUT:HITTRACK!</Text>
             <View style={styles.trialBadge}>
               <Text style={styles.trialBadgeLabel}>TRIAL</Text>
               <Text style={styles.trialBadgeDays}>
@@ -985,7 +985,7 @@ export default function HomeScreen() {
               </Text>
             </View>
             <Text style={styles.popupBody}>
-              You're on a 7-day trial. Book classes, track your workouts, and explore everything HITTRACK offers. When your trial ends, speak with the gym admin to continue your membership.
+              You're on a 7-day trial. Book classes, track your workouts, and explore everything Wildbout:Hittrack offers. When your trial ends, speak with the gym admin to continue your membership.
             </Text>
             <TouchableOpacity style={styles.trialBtn} onPress={() => setShowTrialWelcome(false)} activeOpacity={0.85}>
               <Text style={styles.trialBtnText}>Let's Go 🥊</Text>

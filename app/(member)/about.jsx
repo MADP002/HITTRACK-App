@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, Image,
+  View, Text, ScrollView, TouchableOpacity,
   StyleSheet, Alert, Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,18 +15,12 @@ const COACHES = [
     initial: 'RL', specialty: 'Boxing · Muay Thai',
     color: C.red,
     achievement: '2x Awardee of Makati Government Professional Instructor',
-    // Place Coach Rafael's certification photo in assets/coaches/rafael-cert.jpg
-    // then replace the require() path below to match.
-    certImage: require('../../assets/coaches/rafael-cert.png'),
   },
   {
     name: 'Coach Michael Labordo', role: 'Assistant Coach · 8 Years Experience',
     initial: 'ML', specialty: 'Boxing · Conditioning',
     color: C.gold,
     achievement: '3x URCC Winner',
-    // Place Coach Michael's certification photo in assets/coaches/michael-cert.jpg
-    // then replace the require() path below to match.
-    certImage: require('../../assets/coaches/michael-cert.png'),
   },
 ];
 
@@ -50,7 +44,7 @@ const OFFERINGS = [
   'Sparring & Competition Prep',
   'Strength & Conditioning Programs',
   'Youth Boxing Development',
-  'HITTRACK Digital Training Platform',
+  'Wildbout:Hittrack Digital Training Platform',
 ];
 
 const CONTACT = [
@@ -147,16 +141,6 @@ export default function AboutUsScreen() {
                   <Ionicons name="trophy" size={15} color={coach.color} />
                   <Text style={[s.achievementText, { color: coach.color }]}>{coach.achievement}</Text>
                 </View>
-
-                {/* Certification photo */}
-                <View style={s.certSection}>
-                  <Text style={s.certLabel}>CERTIFICATION</Text>
-                  <Image
-                    source={coach.certImage}
-                    style={s.certImage}
-                    resizeMode="contain"
-                  />
-                </View>
               </View>
             ))}
           </View>
@@ -249,13 +233,8 @@ const mk__s = () => StyleSheet.create({
   coachSpecialty:      { fontSize: 12, color: C.lightGray },
 
   // Achievement badge
-  achievementRow:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 14 },
+  achievementRow:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 10, padding: 10 },
   achievementText: { fontSize: 12, fontWeight: '700', flex: 1, lineHeight: 18 },
-
-  // Certification photo
-  certSection: { gap: 8 },
-  certLabel:   { fontSize: 9, fontWeight: '700', color: C.gray, letterSpacing: 1.5, textTransform: 'uppercase' },
-  certImage:   { width: '100%', height: 200, borderRadius: 12, backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.border },
 
   // Values
   valuesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 4 },

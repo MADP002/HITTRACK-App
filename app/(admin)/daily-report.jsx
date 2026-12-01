@@ -126,7 +126,7 @@ export default function DailyReportScreen() {
     const r = report;
     const time = (v) => new Date(tsMs(v)).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
     const L = [];
-    L.push('HITTRACK — DAILY REPORT');
+    L.push('WILDBOUT:HITTRACK — DAILY REPORT');
     L.push('Wild Bout Boxing Gym · Makati');
     L.push(r.prettyDate);
     L.push(`Generated ${new Date().toLocaleString('en-PH')} by ${adminName}`);
@@ -161,11 +161,11 @@ export default function DailyReportScreen() {
     if (!r.dayEvents.length) L.push('  No activity recorded.');
     else r.dayEvents.forEach(e => L.push(`  ${time(e.createdAt)} — ${ACTIVITY_TYPES[e.type]?.label || e.type}: ${e.description || ''}`));
     L.push('');
-    L.push('HITTRACK Gym Management System');
+    L.push('Wildbout:Hittrack Gym Management System');
     L.push('Signature: ____________________');
 
     try {
-      await Share.share({ message: L.join('\n'), title: `HITTRACK Daily Report — ${dateStr}` });
+      await Share.share({ message: L.join('\n'), title: `Wildbout:Hittrack Daily Report — ${dateStr}` });
     } catch (e) {
       Alert.alert('Could not share', 'Please try again.');
     }
@@ -286,7 +286,7 @@ export default function DailyReportScreen() {
           <Text style={s.exportBtnText}>Export / Share Report</Text>
         </TouchableOpacity>
 
-        <Text style={s.footer}>HITTRACK Gym Management System</Text>
+        <Text style={s.footer}>Wildbout:Hittrack Gym Management System</Text>
       </ScrollView>
     </SafeAreaView>
   );

@@ -53,7 +53,7 @@ export default function SettingsScreen() {
         {/* Appearance */}
         <Text style={s.sectionLabel}>APPEARANCE</Text>
         <View style={s.card}>
-          <Text style={s.cardHint}>Choose how HITTRACK looks. Applies straight away.</Text>
+          <Text style={s.cardHint}>Choose how Wildbout:Hittrack looks. Applies straight away.</Text>
           <View style={s.segRow}>
             {[{ id: 'dark', label: '🌙  Dark' }, { id: 'light', label: '☀️  Light' }].map(t => {
               const on = theme === t.id;
@@ -79,7 +79,7 @@ export default function SettingsScreen() {
         {/* About */}
         <Text style={s.sectionLabel}>ABOUT</Text>
         <View style={s.card}>
-          <Row icon="information-circle-outline" label="About HITTRACK" color={C.purple} onPress={() => router.push('/(member)/about')} />
+          <Row icon="information-circle-outline" label="About Wildbout:Hittrack" color={C.purple} onPress={() => router.push('/(member)/about')} />
           <View style={s.divider} />
           <Row icon="phone-portrait-outline" label="Version" color={C.gray} right={<Text style={s.versionText}>1.0.0</Text>} />
         </View>

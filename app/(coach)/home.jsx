@@ -107,8 +107,8 @@ export default function CoachHomeScreen() {
     <SafeAreaView edges={['top']} style={s.safe}>
       {/* ── TOP BAR ── */}
       <View style={s.topBar}>
-        <View>
-          <Text style={s.brand}>HIT<Text style={{ color: C.blue }}>TRACK</Text></Text>
+        <View style={{ flexShrink: 1, marginRight: 8 }}>
+          <Text style={s.brand} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>WILDBOUT:HIT<Text style={{ color: C.blue }}>TRACK</Text></Text>
           <View style={s.coachBadge}>
             <Text style={s.coachBadgeText}>COACH PORTAL</Text>
           </View>
@@ -263,7 +263,7 @@ const mk__s = () => StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 14,
     borderBottomWidth: 1, borderBottomColor: C.border,
   },
-  brand:         { fontSize: 22, fontWeight: '900', color: C.white },
+  brand:         { fontSize: 19, fontWeight: '900', color: C.white },
   coachBadge:    { backgroundColor: C.blue + '22', borderRadius: 50, borderWidth: 1, borderColor: C.blue + '44', paddingHorizontal: 10, paddingVertical: 2, marginTop: 3, alignSelf: 'flex-start' },
   coachBadgeText:{ fontSize: 9, fontWeight: '800', color: C.blue, letterSpacing: 1 },
   logoutBtn:     { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.red + '18', borderRadius: 50, borderWidth: 1, borderColor: C.red + '44', paddingHorizontal: 14, paddingVertical: 8 },

@@ -123,8 +123,8 @@ export default function AdminOverviewScreen() {
     <SafeAreaView edges={['top']} style={s.safe}>
       {/* ── TOP BAR ── */}
       <View style={s.topBar}>
-        <View>
-          <Text style={s.topBarBrand}>HIT<Text style={{ color: C.red }}>TRACK</Text></Text>
+        <View style={{ flexShrink: 1, marginRight: 8 }}>
+          <Text style={s.topBarBrand} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>WILDBOUT:HIT<Text style={{ color: C.red }}>TRACK</Text></Text>
           <View style={s.adminBadge}>
             <Text style={s.adminBadgeText}>ADMIN PORTAL</Text>
           </View>
@@ -290,7 +290,7 @@ const mk__s = () => StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 14,
     borderBottomWidth: 1, borderBottomColor: C.border,
   },
-  topBarBrand:   { fontSize: 22, fontWeight: '900', color: C.white },
+  topBarBrand:   { fontSize: 19, fontWeight: '900', color: C.white },
   adminBadge:    { backgroundColor: C.red + '22', borderRadius: 50, borderWidth: 1, borderColor: C.red + '44', paddingHorizontal: 10, paddingVertical: 2, marginTop: 3, alignSelf: 'flex-start' },
   adminBadgeText:{ fontSize: 9, fontWeight: '800', color: C.red, letterSpacing: 1 },
   reportBtn:     { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.green + '18', borderRadius: 50, borderWidth: 1, borderColor: C.green + '44', paddingHorizontal: 14, paddingVertical: 8 },

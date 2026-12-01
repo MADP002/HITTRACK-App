@@ -327,7 +327,7 @@ export default function TrainingCameraScreen() {
           <Ionicons name="camera-outline" size={56} color={C.gray} />
           <Text style={s.permTitle}>Camera Access Needed</Text>
           <Text style={s.permBody}>
-            HitTrack needs your camera to track your movements during training.
+            Wildbout:Hittrack needs your camera to track your movements during training.
           </Text>
           <TouchableOpacity style={s.permBtn} onPress={requestPermission} activeOpacity={0.85}>
             <Text style={s.permBtnText}>Grant Camera Access</Text>

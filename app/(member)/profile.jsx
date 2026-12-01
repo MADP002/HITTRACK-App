@@ -281,7 +281,7 @@ export default function ProfileScreen() {
     const handleLogout = () => {
     Alert.alert(
       'Log Out',
-      'Are you sure you want to sign out of HitTrack?',
+      'Are you sure you want to sign out of Wildbout:Hittrack?',
       [
         { text: 'Cancel', style: 'cancel' },
         {

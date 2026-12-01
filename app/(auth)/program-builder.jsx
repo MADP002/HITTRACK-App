@@ -596,7 +596,7 @@ function GeneratingScreen({ form }) {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.genPage}>
-        <Text style={styles.appNameSmall}>🥊 HITTRACK</Text>
+        <Text style={styles.appNameSmall}>🥊 WILDBOUT:HITTRACK</Text>
         <Text style={styles.genTitle}>Building Your Program...</Text>
         <Text style={styles.genSub}>Creating a personalized boxing plan just for you</Text>
 
@@ -646,7 +646,7 @@ function DoneScreen({ form, bmi, bmiLabel, bmiColor, router }) {
 
         <Text style={styles.doneTitle}>Your Program is Ready!</Text>
         <Text style={styles.doneSub}>
-          Welcome to HitTrack, {form.name.split(' ')[0]}! Your personalized boxing program has been created.
+          Welcome to Wildbout:Hittrack, {form.name.split(' ')[0]}! Your personalized boxing program has been created.
         </Text>
 
         {/* Summary Stats */}

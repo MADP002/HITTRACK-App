@@ -273,7 +273,7 @@ export default function LoginScreen() {
             <View style={s.logoBox}>
               <Text style={s.logoGlove}>🥊</Text>
             </View>
-            <Text style={s.appName}>HITTRACK</Text>
+            <Text style={s.appName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>WILDBOUT:HITTRACK</Text>
             <Text style={s.tagline}>Train Smarter. Hit Harder.</Text>
           </View>
 
@@ -376,7 +376,7 @@ const mk__s = () => StyleSheet.create({
   header:    { alignItems: 'center', marginBottom: 36 },
   logoBox:   { width: 80, height: 80, borderRadius: 24, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, justifyContent: 'center', alignItems: 'center', marginBottom: 14, shadowColor: C.red, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 6 },
   logoGlove: { fontSize: 38 },
-  appName:   { fontSize: 28, fontWeight: '900', color: C.white, letterSpacing: 4, marginBottom: 4 },
+  appName:   { fontSize: 24, fontWeight: '900', color: C.white, letterSpacing: 2, marginBottom: 4 },
   tagline:   { fontSize: 13, color: C.gray, letterSpacing: 1 },
 
   // Card

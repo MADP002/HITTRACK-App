@@ -357,7 +357,7 @@ export default function SignUpScreen() {
               <Ionicons name="arrow-back" size={22} color={C.white} />
             </TouchableOpacity>
             <View style={{ flex: 1 }}>
-              <Text style={s.appName}>🥊 HITTRACK</Text>
+              <Text style={s.appName}>🥊 WILDBOUT:HITTRACK</Text>
               <Text style={s.pageTitle}>Create Account</Text>
               <Text style={s.pageSub}>Member registration</Text>
             </View>
